@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, ipcMain, net, protocol } = require('electron');
+const { app, BrowserWindow, ipcMain, protocol } = require('electron');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -16,7 +16,7 @@ protocol.registerSchemesAsPrivileged([{
   privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true }
 }]);
 
-function forwardToGateway(request) {
+async function forwardToGateway(request) {
   const url = new URL(request.url);
   if (url.host !== 'editor' || request.method !== 'GET') {
     return new Response(null, { status: 403 });
@@ -26,7 +26,13 @@ function forwardToGateway(request) {
   const destination = new URL('http://127.0.0.1:' + port);
   destination.pathname = url.pathname;
   destination.search = url.search;
-  return net.fetch(destination.href, { credentials: 'omit', redirect: 'error' });
+  try {
+    // Loopback traffic must stay local even when Chromium uses a proxy or DNS override.
+    return await fetch(destination, { redirect: 'error' });
+  } catch (error) {
+    console.error('Local gateway request failed:', url.pathname, error.cause || error);
+    return new Response('Local gateway unavailable', { status: 502 });
+  }
 }
 
 function stopGateway() {

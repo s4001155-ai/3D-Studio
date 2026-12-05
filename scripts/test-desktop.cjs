@@ -10,7 +10,7 @@ async function run(profile, phase) {
   const app = await electron.launch({
     executablePath: path.resolve('dist/win-unpacked/3D Studio.exe'),
     args: ['--user-data-dir=' + profile, '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
-      '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost'],
+      '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1'],
     timeout: 45000
   });
   const errors = [];
@@ -22,6 +22,7 @@ async function run(profile, phase) {
     page.on('console', m => { if (m.type() === 'error') console.error(m.text()); });
     page.on('requestfailed', r => console.error('Request failed:', r.url(), r.failure()?.errorText));
     await page.waitForURL('studio://editor/', { timeout: 45000 });
+    if (await page.locator('#retry').count()) throw Error('Gateway startup failed');
     await page.waitForFunction(() => typeof document.querySelector('#newProject')?.onclick === 'function');
     if (phase === 'create') {
       await page.evaluate(() => {
