@@ -8,43 +8,96 @@ const path = require('node:path');
 const editorURL = 'studio://editor/';
 let win;
 let gateway;
-let port;
-let startupTimer;
+let catalogPort;
 
 protocol.registerSchemesAsPrivileged([{
   scheme: 'studio',
   privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true }
 }]);
 
-async function forwardToGateway(request) {
-  const url = new URL(request.url);
-  if (url.host !== 'editor' || request.method !== 'GET') {
-    return new Response(null, { status: 403 });
-  }
-  if (!port) return new Response(null, { status: 503 });
+function webRoot() {
+  return app.isPackaged ? path.join(process.resourcesPath, 'web') : path.join(__dirname, 'app');
+}
 
-  const destination = new URL('http://127.0.0.1:' + port);
-  destination.pathname = url.pathname;
-  destination.search = url.search;
+async function serveEditorRequest(request) {
+  const url = new URL(request.url);
+  if (url.host !== 'editor' || request.method !== 'GET') return new Response(null, { status: 403 });
+  const isIndex = url.pathname === '/' || url.pathname === '/index.html';
+  const isModule = /^\/vendor\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\.js$/.test(url.pathname);
+  if (isIndex || isModule) {
+    const file = isIndex ? 'index.html' : url.pathname.slice(1);
+    try {
+      const body = await fs.promises.readFile(path.join(webRoot(), file));
+      return new Response(body, { headers: {
+        'Content-Type': isIndex ? 'text/html; charset=utf-8' : 'text/javascript; charset=utf-8',
+        'Cache-Control': 'no-store'
+      } });
+    } catch (error) {
+      console.error('Cannot open editor resource:', file, error.message);
+      return new Response('Editor resource unavailable', { status: 404 });
+    }
+  }
+  if (!url.pathname.startsWith('/studio-v5/') && !url.pathname.startsWith('/studio-api/')) {
+    return new Response(null, { status: 404 });
+  }
   try {
-    // Loopback traffic must stay local even when Chromium uses a proxy or DNS override.
+    const port = await getCatalogPort();
+    const destination = new URL('http://127.0.0.1:' + port);
+    destination.pathname = url.pathname;
+    destination.search = url.search;
     return await fetch(destination, { redirect: 'error' });
   } catch (error) {
-    console.error('Local gateway request failed:', url.pathname, error.cause || error);
-    return new Response('Local gateway unavailable', { status: 502 });
+    console.error('Catalog unavailable:', error.message);
+    return Response.json({ error: 'Локальный каталог недоступен. Повторите поиск.' }, { status: 503 });
   }
 }
 
 function stopGateway() {
-  clearTimeout(startupTimer);
   const child = gateway;
   gateway = null;
-  port = null;
+  catalogPort = null;
   if (child) child.stdin.end();
 }
 
+function getCatalogPort() {
+  if (catalogPort) return catalogPort;
+  const web = webRoot();
+  const exe = path.join(app.isPackaged ? process.resourcesPath : path.join(web, 'dist'), 'studio-gateway.exe');
+  const env = { ...process.env, STUDIO_WEB_ROOT: web };
+  delete env.THINGIVERSE_TOKEN;
+  const child = spawn(exe, ['--port', '0', '--parent-stdin'], {
+    cwd: web, env, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe']
+  });
+  gateway = child;
+  catalogPort = new Promise((resolve, reject) => {
+    const fail = err => {
+      clearTimeout(timer);
+      if (gateway === child) stopGateway();
+      reject(err);
+    };
+    const timer = setTimeout(() => fail(new Error('Catalog startup timed out')), 35000);
+    let output = '';
+    function readPort(chunk) {
+      output = (output + chunk.toString()).slice(-4096);
+      const match = output.match(/http:\/\/127\.0\.0\.1:(\d+)\//);
+      if (!match) return;
+      const port = Number(match[1]);
+      if (port < 1 || port > 65535) return;
+      clearTimeout(timer);
+      child.stdout.removeListener('data', readPort);
+      child.stdout.resume();
+      resolve(port);
+    }
+    child.stdout.on('data', readPort);
+    child.stderr.on('data', chunk => console.error('Gateway:', chunk.toString().slice(0, 300)));
+    child.stdin.on('error', err => { if (err.code !== 'EPIPE') fail(err); });
+    child.on('error', fail);
+    child.on('exit', code => fail(new Error('Catalog exited with code ' + code)));
+  });
+  return catalogPort;
+}
+
 function showFailure(message) {
-  stopGateway();
   if (!win || win.isDestroyed()) return;
   const safe = String(message).replace(/[&<>"]/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'
@@ -58,37 +111,9 @@ function showFailure(message) {
 }
 
 function start() {
-  if (gateway || !win || win.isDestroyed()) return;
-  const web = app.isPackaged ? path.join(process.resourcesPath, 'web') : path.join(__dirname, 'app');
-  const exe = path.join(app.isPackaged ? process.resourcesPath : path.join(web, 'dist'), 'studio-gateway.exe');
-  if (!fs.existsSync(exe)) return showFailure('В установщике отсутствует studio-gateway.exe.');
-  if (!fs.existsSync(path.join(web, 'index.html'))) return showFailure('В установщике отсутствует index.html.');
-
-  const env = { ...process.env, STUDIO_WEB_ROOT: web };
-  delete env.THINGIVERSE_TOKEN;
-  const child = spawn(exe, ['--port', '0', '--parent-stdin'], { cwd: web, env, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
-  gateway = child;
-  const fail = message => {
-    if (gateway === child) showFailure(message);
-  };
-  startupTimer = setTimeout(() => fail('Сервер не запустился за 35 секунд.'), 35000);
-  let output = '';
-  child.stdout.on('data', chunk => {
-    if (gateway !== child || port) return;
-    output = (output + chunk.toString()).slice(-4096);
-    const match = output.match(/http:\/\/127\.0\.0\.1:(\d+)\//);
-    if (!match) return;
-    const announcedPort = Number(match[1]);
-    if (announcedPort < 1 || announcedPort > 65535) return;
-    port = announcedPort;
-    win.loadURL(editorURL).then(() => {
-      if (gateway === child) clearTimeout(startupTimer);
-    }).catch(err => fail('Не удалось открыть редактор. ' + err.message));
-  });
-  child.stdin.on('error', err => { if (err.code !== 'EPIPE') fail(err.message); });
-  child.stderr.on('data', chunk => console.error('Gateway:', chunk.toString().slice(0, 300)));
-  child.on('error', err => fail('Ошибка запуска сервера. ' + err.message));
-  child.on('exit', code => fail('Локальный сервер завершился. Код ' + code));
+  if (!win || win.isDestroyed()) return;
+  if (!fs.existsSync(path.join(webRoot(), 'index.html'))) return showFailure('В установщике отсутствует index.html.');
+  win.loadURL(editorURL).catch(err => showFailure('Не удалось открыть редактор. ' + err.message));
 }
 
 if (!app.requestSingleInstanceLock()) {
@@ -100,7 +125,7 @@ if (!app.requestSingleInstanceLock()) {
     win.focus();
   });
   app.whenReady().then(() => {
-    protocol.handle('studio', forwardToGateway);
+    protocol.handle('studio', serveEditorRequest);
     win = new BrowserWindow({
       width: 1450, height: 920, backgroundColor: '#192c40', autoHideMenuBar: true,
       webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true, preload: path.join(__dirname, 'preload.cjs') }

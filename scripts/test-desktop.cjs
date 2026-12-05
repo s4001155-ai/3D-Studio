@@ -24,6 +24,8 @@ async function run(profile, phase) {
     await page.waitForURL('studio://editor/', { timeout: 45000 });
     if (await page.locator('#retry').count()) throw Error('Gateway startup failed');
     await page.waitForFunction(() => typeof document.querySelector('#newProject')?.onclick === 'function');
+    const catalog = await page.evaluate(async () => (await fetch('/studio-v5/status')).json());
+    assert.equal(catalog.cloud, true);
     if (phase === 'create') {
       await page.evaluate(() => {
         document.querySelector('#newProjectName').value = 'Offline test';
