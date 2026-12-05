@@ -1,0 +1,33 @@
+name: Ask Qwen
+
+on:
+  workflow_dispatch:
+    inputs:
+      question:
+        description: 'Вопрос для Qwen'
+        required: true
+        type: string
+        default: 'Ответь одной фразой по-русски: связь с Qwen работает.'
+      source:
+        description: 'Файл из репозитория (необязательно), например app/workshop/geometry.js или app/index.html:900-920'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  ask:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Спросить Qwen
+        env:
+          DASHSCOPE_API_KEY: ${{ secrets.DASHSCOPE_API_KEY }}
+          QUESTION: ${{ inputs.question }}
+          SOURCE: ${{ inputs.source }}
+        run: python3 .github/ask_qwen.py
