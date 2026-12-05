@@ -24,7 +24,8 @@ async function serveEditorRequest(request) {
   if (url.host !== 'editor' || request.method !== 'GET') return new Response(null, { status: 403 });
   const isIndex = url.pathname === '/' || url.pathname === '/index.html';
   const isModule = /^\/vendor\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\.js$/.test(url.pathname);
-  if (isIndex || isModule) {
+  const workshopModule = /^\/workshop\/[a-z][a-z-]*\.js$/.test(url.pathname);
+  if (isIndex || isModule || workshopModule) {
     const file = isIndex ? 'index.html' : url.pathname.slice(1);
     try {
       const body = await fs.promises.readFile(path.join(webRoot(), file));

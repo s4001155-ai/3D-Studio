@@ -51,6 +51,9 @@ jobs:
       - name: Install Electron dependencies
         run: npm install
 
+      - name: Verify workshop geometry
+        run: node scripts/test-workshop-geometry.mjs
+
       - name: Build Windows installer
         run: npm run dist:win
 
@@ -76,3 +79,33 @@ jobs:
           name: 3D-Studio-Windows-${{ env.STUDIO_VERSION }}
           path: dist/*Setup*.exe
           if-no-files-found: error
+
+  publish-workshop:
+    needs: windows
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Identify Workshop release
+        id: version
+        run: echo "value=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Download verified installer
+        if: steps.version.outputs.value == '5.5.0-beta.1'
+        uses: actions/download-artifact@v4
+        with:
+          name: 3D-Studio-Windows-5.5.0-beta.1
+          path: installer
+      - name: Publish Workshop beta
+        if: steps.version.outputs.value == '5.5.0-beta.1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          tag=v5.5.0-beta.1
+          if gh release view "$tag" >/dev/null 2>&1; then exit 0; fi
+          exe=(installer/*.exe)
+          test "${#exe[@]}" = 1
+          mv "${exe[0]}" 3D-Studio-Setup-5.5.0-beta.1-Windows-x64.exe
+          gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "3D Studio 5.5.0-beta.1 · Мастерская" --notes-file docs/release-5.5.0-beta.1.md 3D-Studio-Setup-5.5.0-beta.1-Windows-x64.exe

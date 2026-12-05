@@ -758,6 +758,8 @@ window.addEventListener('unhandledrejection',e=>show(String(e.reason?.message||e
 })();
 </script><script type="module">
 import * as THREE from 'three';
+import {initWorkshop} from './workshop/workshop.js';
+let workshop;
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {STLExporter} from 'three/addons/exporters/STLExporter.js';
 import {OBJExporter} from 'three/addons/exporters/OBJExporter.js';
@@ -1207,8 +1209,8 @@ function refresh(){const list=$('objects');list.innerHTML='';root.children.forEa
 const raycaster=new THREE.Raycaster(), pointer=new THREE.Vector2(), dragPlane=new THREE.Plane(), hit=new THREE.Vector3(), offset=new THREE.Vector3();let dragging=false,dragTarget=null;
 function setPointer(e){const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);raycaster.setFromCamera(pointer,camera)}
 canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;showDimensionsFromContext=false;setPointer(e);const hits=raycaster.intersectObjects(root.children,true);if(!hits.length){hideMenu();select(null);return}let obj=hits[0].object;while(obj.parent&&obj.parent!==root)obj=obj.parent;if(obj.parent!==root)return;hideMenu();select(obj);saveUndo();dragTarget=obj;dragPlane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0,1,0),obj.position);if(raycaster.ray.intersectPlane(dragPlane,hit)){offset.copy(obj.position).sub(hit);dragging=true;controls.enabled=false;canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing'}});
-canvas.addEventListener('pointermove',e=>{setPointer(e);if(dragging&&dragTarget){if(raycaster.ray.intersectPlane(dragPlane,hit)){dragTarget.position.x=snap(hit.x+offset.x);dragTarget.position.z=snap(hit.z+offset.z);refreshParametersOnly()}}else{canvas.style.cursor=raycaster.intersectObjects(root.children,true).length?'grab':'auto'}});
-function finishDrag(e){if(dragging){dragging=false;dragTarget=null;controls.enabled=true;canvas.style.cursor='auto';if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId)}}
+canvas.addEventListener('pointermove',e=>{setPointer(e);if(dragging&&dragTarget){if(raycaster.ray.intersectPlane(dragPlane,hit)){dragTarget.position.x=snap(hit.x+offset.x);dragTarget.position.z=snap(hit.z+offset.z);workshop?.dragMove(dragTarget);refreshParametersOnly()}}else{canvas.style.cursor=raycaster.intersectObjects(root.children,true).length?'grab':'auto'}});
+function finishDrag(e){if(dragging){workshop?.dragEnd(dragTarget,e.type==='pointerup');dragging=false;dragTarget=null;controls.enabled=true;canvas.style.cursor='auto';if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId)}}
 canvas.addEventListener('pointerup',finishDrag);canvas.addEventListener('pointercancel',finishDrag);
 function refreshParametersOnly(){const inputs=$('position').querySelectorAll('input');['x','y','z'].forEach((axis,i)=>{if(inputs[i]&&selected)inputs[i].value=(axis==='y'?bottomY(selected):selected.position[axis]).toFixed(1)})}
 const moveMap={moveLeft:['x',-1],moveRight:['x',1],moveBack:['z',-1],moveFront:['z',1],moveDown:['y',-1],moveUp:['y',1]};
@@ -1667,7 +1669,7 @@ function getProjects(){
 function setProjects(items){localStorage.setItem(PROJECTS_KEY,JSON.stringify(items))}
 function projectPayload(group=root,name=activeProjectId?getProjects().find(p=>p.id===activeProjectId)?.name:'Проект'){
  return {format:'3dstudio-project',version:1,name:name||'Проект',
- scene:group.toJSON(),printer:{brand:document.getElementById('manufacturer')?.value,model:document.getElementById('printerModel')?.value,material:document.getElementById('filament')?.value},
+ workshop:group===root?workshop?.serialize():undefined,scene:group.toJSON(),printer:{brand:document.getElementById('manufacturer')?.value,model:document.getElementById('printerModel')?.value,material:document.getElementById('filament')?.value},
  infill:document.getElementById('infillPercent')?.value,walls:document.getElementById('wallCount')?.value};
 }
 function captureProjectThumbnail(group=root){
@@ -1709,7 +1711,7 @@ function saveActiveProject(silent=false,thumbnail=true){
   return false;
  }
 }
-function showProjectHome(){if(activeProjectId)saveActiveProject(true);renderProjects();document.getElementById('projectHome').hidden=false;hideMenu()}
+function showProjectHome(){workshop?.hide();if(activeProjectId)saveActiveProject(true);renderProjects();document.getElementById('projectHome').hidden=false;hideMenu()}
 function hideProjectHome(){document.getElementById('projectHome').hidden=true}
 function populateMissingThumbnails(){
  const items=getProjects();
@@ -1765,7 +1767,7 @@ function renderProjects(){
  }
 }
 function resetProjectScene(){
- root.clear();selected=null;undoStack.length=0;seq=0;refresh();
+ workshop?.reset();root.clear();selected=null;undoStack.length=0;seq=0;refresh();
 }
 function openProject(id){
  if(activeProjectId&&activeProjectId!==id&&!saveActiveProject(true))return;
@@ -1777,6 +1779,7 @@ function openProject(id){
   for(const child of [...obj.children])root.add(child);
   seq=root.children.length;
   activeProjectId=id;
+  workshop?.restore(p.data.workshop?.photo);
   if(p.data.infill!=null)document.getElementById('infillPercent').value=p.data.infill;
   if(p.data.walls!=null)document.getElementById('wallCount').value=p.data.walls;
   const print=p.data.printer;
@@ -3094,6 +3097,11 @@ v5('v5more').onclick=()=>v5search(true);
 v5('v5q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();v5search(false)}});
 
 
+workshop=initWorkshop({
+ root,scene,camera,canvas,controls,material,select,saveUndo,refresh,ground:placeOnGround,
+ selected:()=>selected,changed:()=>{checkBounds();updateEstimate();},
+ projects:getProjects,setProjects,currentId:()=>activeProjectId,open:openProject,save:()=>saveActiveProject(true)
+});
 </script><script>(()=>{
 "use strict";
 const translations={"Язык": ["Language", "语言"], "Ваши проекты — создавайте, сохраняйте и возвращайтесь к работе.": ["Your projects — create, save and continue working.", "您的项目——创建、保存并继续工作。"], "＋ Новый проект": ["＋ New project", "＋ 新建项目"], "⬆ Открыть файл проекта": ["⬆ Import project file", "⬆ 导入项目文件"], "Сохранённые проекты": ["Saved projects", "已保存的项目"], "Название проекта": ["Project name", "项目名称"], "Новый проект": ["New project", "新项目"], "⌂ Проекты": ["⌂ Projects", "⌂ 项目"], "💾 Сохранить": ["💾 Save", "💾 保存"], "⬇ Файл проекта": ["⬇ Project file", "⬇ 项目文件"], "+ Куб": ["+ Cube", "+ 立方体"], "+ Сфера": ["+ Sphere", "+ 球体"], "+ Цилиндр": ["+ Cylinder", "+ 圆柱体"], "+ Конус": ["+ Cone", "+ 圆锥体"], "🐈 Кошка": ["🐈 Cat", "🐈 猫"], "⧉ Дублировать": ["⧉ Duplicate", "⧉ 复制"], "↶ Отменить": ["↶ Undo", "↶ 撤销"], "◎ Центрировать объект": ["◎ Centre object", "◎ 居中对象"], "⌖ Вид": ["⌖ View", "⌖ 视图"], "⬇ Экспорт STL": ["⬇ Export STL", "⬇ 导出 STL"], "Объекты": ["Objects", "对象"], "⏱ Оценка времени печати": ["⏱ Estimated print time", "⏱ 预计打印时间"], "Все объекты на платформе": ["All objects on the bed", "平台上的所有对象"], "Заполнение крест-накрест, %": ["Grid infill, %", "网格填充率 %"], "Количество стенок (периметров)": ["Wall count (perimeters)", "壁层数"], "Удалить выбранный": ["Delete selected", "删除选中项"], "Очистить сцену": ["Clear scene", "清空场景"], "🎨 Оформление и удобство": ["🎨 Appearance & usability", "🎨 外观与使用"], "Тема интерфейса": ["Interface theme", "界面主题"], "Тёмная": ["Dark", "深色"], "Светлая": ["Light", "浅色"], "Океан": ["Ocean", "海洋"], "Лес": ["Forest", "森林"], "Фиолетовая": ["Purple", "紫色"], "Акцентный цвет": ["Accent colour", "强调色"], "Цвет новых фигур": ["New shape colour", "新图形颜色"], "Цвет сетки": ["Grid colour", "网格颜色"], "Цвет границы печати": ["Print boundary colour", "打印边界颜色"], "Показывать сетку": ["Show grid", "显示网格"], "Размер клетки сетки": ["Grid cell size", "网格单元大小"], "1 мм — точная": ["1 mm — fine", "1 毫米 — 精细"], "20 мм — крупная": ["20 mm — coarse", "20 毫米 — 粗略"], "Свой размер…": ["Custom size…", "自定义大小…"], "Показывать оси XYZ": ["Show XYZ axes", "显示 XYZ 轴"], "Показывать границы печати": ["Show print boundaries", "显示打印边界"], "Показывать каркас фигур": ["Show wireframe", "显示线框"], "↶ Сбросить оформление": ["↶ Reset appearance", "↶ 重置外观"], "Параметры объекта": ["Object properties", "对象属性"], "Название": ["Name", "名称"], "Положение объекта (мм)": ["Object position (mm)", "对象位置（毫米）"], "Перемещение по сетке (1 нажатие = 1 мм)": ["Grid movement (1 click = 1 mm)", "网格移动（每次点击 1 毫米）"], "Габариты XYZ (мм)": ["Dimensions XYZ (mm)", "尺寸 XYZ（毫米）"], "Поворот XYZ (°)": ["Rotation XYZ (°)", "旋转 XYZ（度）"], "Цвет": ["Colour", "颜色"], "Закрыть": ["Close", "关闭"], "Сброс поворота": ["Reset rotation", "重置旋转"], "🗑 Удалить": ["🗑 Delete", "🗑 删除"], "⧉ Копия": ["⧉ Copy", "⧉ 复制"], "Открыть": ["Open", "打开"], "Переименовать": ["Rename", "重命名"], "Удалить": ["Delete", "删除"], "Да, удалить": ["Yes, delete", "确认删除"], "Отмена": ["Cancel", "取消"], "Нет объектов": ["No objects", "没有对象"], "Автосохранение включено": ["Autosave enabled", "已启用自动保存"], "Куб": ["Cube", "立方体"], "Сфера": ["Sphere", "球体"], "Цилиндр": ["Cylinder", "圆柱体"], "Конус": ["Cone", "圆锥体"], "Пирамида": ["Pyramid", "金字塔"], "Крыша": ["Roof", "屋顶"], "Клин": ["Wedge", "楔形"], "Полусфера": ["Hemisphere", "半球"], "Тор": ["Torus", "圆环"], "Гранёный тор": ["Faceted torus", "多面圆环"], "Ромб": ["Diamond", "菱形"], "Суженный цилиндр": ["Tapered cylinder", "锥形圆柱"], "Текст": ["Text", "文字"], "Создать фигуру": ["Create shape", "创建形状"], "＋ Создать фигуру": ["＋ Create shape", "＋ 创建形状"], "Настройки интерфейса": ["Interface settings", "界面设置"], "⚙ Настройки интерфейса": ["⚙ Interface settings", "⚙ 界面设置"]};
