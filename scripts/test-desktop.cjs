@@ -4,68 +4,60 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
+const { _electron: electron } = require('playwright-core');
 
-if (!process.versions.electron) {
+async function run(profile, phase) {
+  const app = await electron.launch({
+    executablePath: path.resolve('dist/win-unpacked/3D Studio.exe'),
+    args: ['--user-data-dir=' + profile, '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
+      '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost'],
+    timeout: 45000
+  });
+  const errors = [];
+  let page;
+  try {
+    page = await app.firstWindow();
+    page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+    page.on('dialog', async d => { console.error(d.message()); await d.dismiss(); });
+    page.on('console', m => { if (m.type() === 'error') console.error(m.text()); });
+    page.on('requestfailed', r => console.error('Request failed:', r.url(), r.failure()?.errorText));
+    await page.waitForURL('studio://editor/', { timeout: 45000 });
+    await page.waitForFunction(() => typeof document.querySelector('#newProject')?.onclick === 'function');
+    if (phase === 'create') {
+      await page.evaluate(() => {
+        document.querySelector('#newProjectName').value = 'Offline test';
+        for (const id of ['newProject', 'sphere', 'cylinder', 'undo', 'undo']) document.getElementById(id).click();
+      });
+      assert.equal(await page.locator('#objects button').count(), 1);
+      await page.evaluate(() => {
+        document.getElementById('sphere').click();
+        document.getElementById('homeProject').click();
+      });
+      assert.equal(await page.locator('#projectList .project-row strong').textContent(), 'Offline test');
+    } else {
+      await page.locator('#projectList .project-thumbnail').evaluate(el => el.click());
+      assert.equal(await page.locator('#objects button').count(), 2);
+      assert.equal(await page.locator('#projectHome').evaluate(el => el.hidden), true);
+    }
+    assert.deepEqual(errors, []);
+    console.log(phase + ': offline editor passed');
+  } catch (error) {
+    console.error('Failed phase:', phase, 'URL:', page?.url());
+    if (page) console.error((await page.locator('body').innerText({timeout: 2000}).catch(() => '')).slice(0, 500));
+    throw error;
+  } finally {
+    const stop = setTimeout(() => app.process().kill(), 8000);
+    try { await app.close(); } finally { clearTimeout(stop); }
+  }
+}
+
+async function main() {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), '3d-studio-test-'));
   try {
-    for (const phase of ['create', 'reopen']) {
-      const result = spawnSync(require('electron'), [__filename, profile, phase], {
-        encoding: 'utf8', timeout: 90000
-      });
-      if (result.error) throw result.error;
-      assert.equal(result.status, 0, result.stderr);
-      assert.ok(result.stdout.includes('STUDIO_TEST_OK'), result.stderr || result.stdout);
-    }
-    console.log('Offline create, save and reopen passed across two desktop launches.');
+    await run(profile, 'create');
+    await run(profile, 'reopen');
   } finally {
     fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
-} else {
-  const { app } = require('electron');
-  const [profile, phase] = process.argv.slice(-2);
-  app.setPath('userData', profile);
-  app.commandLine.appendSwitch('use-angle', 'swiftshader');
-  app.commandLine.appendSwitch('enable-unsafe-swiftshader');
-  const timer = setTimeout(() => {
-    console.error('Editor did not become ready');
-    app.quit();
-  }, 60000);
-
-  app.on('web-contents-created', (_event, contents) => {
-    contents.session.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*'] }, (details, callback) => {
-      callback({ cancel: new URL(details.url).hostname !== '127.0.0.1' });
-    });
-    contents.on('did-finish-load', async () => {
-      try {
-        assert.equal(contents.getURL(), 'studio://editor/', await contents.executeJavaScript('document.body.innerText.slice(0, 400)'));
-        const result = await contents.executeJavaScript(phase === 'create' ? `(() => {
-          document.getElementById('newProjectName').value = 'Offline test';
-          document.getElementById('newProject').click();
-          document.getElementById('sphere').click();
-          document.getElementById('cylinder').click();
-          document.getElementById('undo').click();
-          document.getElementById('undo').click();
-          if (document.querySelectorAll('#objects button').length !== 1) throw Error('Undo did not remove both shapes');
-          document.getElementById('sphere').click();
-          document.getElementById('homeProject').click();
-          const project = JSON.parse(localStorage.getItem('3dstudio.projects.v1'))[0];
-          return [project.name, project.data.scene.object.children.length];
-        })()` : `(() => {
-          const row = document.querySelector('#projectList .project-row');
-          row.querySelector('.project-thumbnail').click();
-          return [row.querySelector('strong').textContent, document.querySelectorAll('#objects button').length,
-            document.getElementById('projectHome').hidden];
-        })()`);
-        assert.deepEqual(result, phase === 'create' ? ['Offline test', 2] : ['Offline test', 2, true]);
-        console.log('STUDIO_TEST_OK');
-      } catch (error) {
-        console.error(error);
-      } finally {
-        clearTimeout(timer);
-        app.quit();
-      }
-    });
-  });
-  require('../main.cjs');
 }
+main().catch(error => { console.error(error); process.exitCode = 1; });

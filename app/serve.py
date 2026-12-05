@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """3D Studio 5.0 experimental read-only local catalog gateway. Python 3.9+."""
-import argparse, json, os, re, urllib.parse, urllib.request, urllib.error, getpass
+import argparse, json, os, re, sys, threading, urllib.parse, urllib.request, urllib.error, getpass
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 ROOT=Path(os.environ.get('STUDIO_WEB_ROOT') or Path(__file__).resolve().parent).resolve()
@@ -232,10 +232,16 @@ class Handler(SimpleHTTPRequestHandler):
     def list_directory(self,path):return self.send_error(403)
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--port',type=int,default=9003);args=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('--port',type=int,default=9003)
+    ap.add_argument('--parent-stdin',action='store_true');args=ap.parse_args()
     # Desktop gateway receives an optional token via its parent process.
     # Never prompt in the packaged GUI application.
     server=ThreadingHTTPServer(('127.0.0.1',args.port),Handler)
+    if args.parent_stdin:
+        def watch_parent():
+            try:sys.stdin.buffer.read(1)
+            finally:server.shutdown()
+        threading.Thread(target=watch_parent,daemon=True).start()
     print(f'3D Studio Search 5.3: http://127.0.0.1:{server.server_port}/',flush=True)
     print('Thingiverse cloud API enabled; STL import is experimental and must be verified.',flush=True)
     try:server.serve_forever()

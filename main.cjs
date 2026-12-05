@@ -34,7 +34,7 @@ function stopGateway() {
   const child = gateway;
   gateway = null;
   port = null;
-  if (child) child.kill();
+  if (child) child.stdin.end();
 }
 
 function showFailure(message) {
@@ -60,7 +60,7 @@ function start() {
 
   const env = { ...process.env, STUDIO_WEB_ROOT: web };
   delete env.THINGIVERSE_TOKEN;
-  const child = spawn(exe, ['--port', '0'], { cwd: web, env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn(exe, ['--port', '0', '--parent-stdin'], { cwd: web, env, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
   gateway = child;
   const fail = message => {
     if (gateway === child) showFailure(message);
@@ -79,6 +79,7 @@ function start() {
       if (gateway === child) clearTimeout(startupTimer);
     }).catch(err => fail('Не удалось открыть редактор. ' + err.message));
   });
+  child.stdin.on('error', err => { if (err.code !== 'EPIPE') fail(err.message); });
   child.stderr.on('data', chunk => console.error('Gateway:', chunk.toString().slice(0, 300)));
   child.on('error', err => fail('Ошибка запуска сервера. ' + err.message));
   child.on('exit', code => fail('Локальный сервер завершился. Код ' + code));

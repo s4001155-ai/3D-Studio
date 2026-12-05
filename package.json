@@ -14,7 +14,8 @@
   "devDependencies": {
     "electron": "^33.4.11",
     "electron-builder": "^25.1.8",
-    "three": "0.161.0"
+    "three": "0.161.0",
+    "playwright-core": "1.48.2"
   },
   "build": {
     "appId": "com.studio3d.desktop.beta",
