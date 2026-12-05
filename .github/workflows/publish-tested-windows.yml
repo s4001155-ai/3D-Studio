@@ -1,0 +1,58 @@
+name: Publish tested Windows installer
+
+on:
+  push:
+    branches: [publish-windows-5.4.2-beta.2]
+    paths: [.github/workflows/publish-tested-windows.yml]
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TESTED_SHA: ec57f95c20333804cfda3aef39fa0abfef79a8fe
+      TAG: v5.4.2-beta.2
+      ASSET: 3D-Studio-Setup-5.4.2-beta.2-Windows-x64.exe
+    steps:
+      - name: Extract the installer from the tested build
+        shell: bash
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          run=$(gh api "$api/actions/runs/47510688352" --jq '[.head_sha, .conclusion] | join(" ")')
+          test "$run" = "$TESTED_SHA success"
+          gh api "$api/actions/artifacts/15928317888/zip" > build.zip
+          echo "9c05a7a4e976f67060e40ba75f4f46fb4b7ebe08ba4495a74b0af8ea0efaac37  build.zip" | sha256sum --check
+          unzip -p build.zip '3D Studio Setup 5.4.2-beta.2.exe' > "$ASSET"
+          test "$(head -c 2 "$ASSET")" = MZ
+
+      - name: Publish the Windows beta
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            cat > release-notes.md <<'NOTES'
+          Скачайте EXE для Windows x64 в разделе Assets и запустите установщик.
+
+          Редактор открывается сразу и работает без интернета. Проекты сохраняются между запусками. Исправлена отмена добавления фигур.
+
+          Если обновляетесь с предыдущей беты, предварительно выгрузите важные проекты в файлы `.3dstudio`.
+          NOTES
+            gh release create "$TAG" "$ASSET" --repo "$GITHUB_REPOSITORY" --target "$TESTED_SHA" \
+              --title "3D Studio 5.4.2 Beta 2 для Windows" --prerelease --latest=false --notes-file release-notes.md
+          fi
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)" = "$TESTED_SHA"
+
+      - name: Download the public EXE without authentication and compare its bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$ASSET"
+          curl -q --fail --location --silent --show-error --retry 4 --retry-all-errors --output public.exe "$url"
+          cmp "$ASSET" public.exe
+          sha256sum public.exe
