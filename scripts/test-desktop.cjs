@@ -41,7 +41,7 @@ async function run(profile, phase) {
       await page.locator('#projectList .project-thumbnail').evaluate(el => el.click());
       assert.equal(await page.locator('#objects button').count(), 2);
       assert.equal(await page.locator('#projectHome').evaluate(el => el.hidden), true);
-      await require('./test-workshop.cjs')(page);
+      await require('./test-workshop.cjs')(page,app,profile);
     }
     assert.deepEqual(errors, []);
     console.log(phase + ': offline editor passed');

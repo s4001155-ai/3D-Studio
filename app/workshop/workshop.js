@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {component,ringMask,silhouette,snapCandidate,clayBall,brush,explode,pose} from './geometry.js';
-import {makePreview,film,readPhoto,shelf} from './preview.js';
+import {film} from './video.js';
+import {makePreview,readPhoto,shelf} from './preview.js';
 
 const names={
  drawing:'Оживить рисунок|Drawing to 3D|绘图转模型',magnet:'Магнитная сборка|Magnetic assembly|磁吸拼装',
@@ -389,10 +390,17 @@ export function initWorkshop(api){
      if(!root.children.length)return;
      record.disabled=background.disabled=true;message('Идёт запись оборота…|Recording one turn…|正在录制旋转视频…');
      try{
-       const model=root.clone(true),blob=await film(preview,angle=>paint(preview,model,{angle,background:background.value}),signal);
+       const model=root.clone(true),blob=await film(preview,angle=>paint(preview,model,{angle,background:background.value}),signal,
+         percent=>{if(!signal.aborted)status.textContent=tr('Подготовка видео|Preparing video|正在生成视频')+' · '+percent+'%';});
        if(!blob||signal.aborted)return;
-       const url=URL.createObjectURL(blob),link=element('a',null,{href:url,download:'3D-Studio-360.webm'});link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
-       message('Видео готово к сохранению.|Video ready to save.|视频已可保存。');
+       if(window.studio?.saveVideo){
+         const saved=await window.studio.saveVideo(new Uint8Array(await blob.arrayBuffer()));
+         if(!saved){message('Сохранение отменено.|Saving cancelled.|已取消保存。');return;}
+       }else{
+         const url=URL.createObjectURL(blob),link=element('a',document.body,{href:url,download:'3D-Studio-360.webm'});
+         link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+       }
+       message('Видео сохранено.|Video saved.|视频已保存。');
      }finally{record.disabled=background.disabled=false;}
    });
  }

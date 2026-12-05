@@ -27,36 +27,6 @@ export function makePreview() {
   return paint;
 }
 
-export async function film(canvas, paintFrame, signal) {
-  if(typeof MediaRecorder==='undefined' || !canvas.captureStream) throw Error('WebM unavailable');
-  const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
-  if(!mime) throw Error('WebM unavailable');
-  const stream=canvas.captureStream(24);
-  try{
-    const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:3000000});
-    const chunks=[];
-    const recorded=new Promise((resolve,reject)=>{
-      recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
-      recorder.onerror=e=>reject(e.error||Error('WebM'));
-      recorder.onstop=()=>resolve(new Blob(chunks,{type:'video/webm'}));
-    });
-    recorder.start();
-    try {
-      const start=performance.now();
-      while(!signal.aborted){
-        const fraction=Math.min(1,(performance.now()-start)/4000);
-        paintFrame(.65+2*Math.PI*fraction);
-        if(fraction===1)break;
-        await new Promise(resolve=>setTimeout(resolve,42));
-      }
-    } finally {if(recorder.state!=='inactive')recorder.stop();}
-    const blob=await recorded;
-    if(signal.aborted) return null;
-    if(!blob.size) throw Error('Empty WebM');
-    return blob;
-  } finally {stream.getTracks().forEach(track=>track.stop());}
-}
-
 export async function readPhoto(file,limit){
   if(!file || !file.type.startsWith('image/')) throw Error('Image file required');
   const url=URL.createObjectURL(file);

@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, ipcMain, protocol } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, protocol } = require('electron');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -130,6 +130,14 @@ if (!app.requestSingleInstanceLock()) {
     win = new BrowserWindow({
       width: 1450, height: 920, backgroundColor: '#192c40', autoHideMenuBar: true,
       webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true, preload: path.join(__dirname, 'preload.cjs') }
+    });
+    ipcMain.handle('studio:save-video', async (event, bytes) => {
+      if (event.sender !== win.webContents || event.senderFrame !== win.webContents.mainFrame || event.senderFrame.url !== editorURL) throw Error('Unknown editor');
+      if (!(bytes instanceof Uint8Array) || bytes.length < 4 || bytes.length > 64 * 1024 * 1024 || Buffer.from(bytes.subarray(0, 4)).toString('hex') !== '1a45dfa3') throw Error('Invalid video');
+      const result = await dialog.showSaveDialog(win, { defaultPath: '3D-Studio-360.webm', filters: [{name:'WebM',extensions:['webm']}] });
+      if (result.canceled || !result.filePath) return false;
+      await fs.promises.writeFile(result.filePath, bytes);
+      return true;
     });
     ipcMain.on('studio:start', event => {
       if (event.sender === win.webContents && event.senderFrame === win.webContents.mainFrame && event.senderFrame.url.startsWith('data:')) start();

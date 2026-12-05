@@ -2,7 +2,7 @@
 
 const assert=require('node:assert/strict');
 
-module.exports=async function testWorkshop(page) {
+module.exports=async function testWorkshop(page,app,profile) {
   const ui=id=>page.locator('#ws-'+id);
   const tool=async value=>ui('tool').selectOption(value);
   const click=id=>ui(id).evaluate(el=>el.click());
@@ -54,12 +54,22 @@ module.exports=async function testWorkshop(page) {
   assert(original.data.scene.object.children.some(n=>n.userData?.workshopJoint?.type==='slider'));
   await tool('versions');await click('open-version');assert.equal(await count(),3);
   await tool('film');
-  const result=page.waitForEvent('download',{timeout:45000});
+  const fs=require('node:fs'),path=require('node:path');
+  const file=path.join(profile,'turntable.webm');
+  await app.evaluate(({dialog},dest)=>{
+    dialog.showSaveDialog=async()=>({canceled:false,filePath:dest});
+  },file);
   await click('record');
-  const download=await result;
-  assert.equal(download.suggestedFilename(),'3D-Studio-360.webm');
-  const fs=require('node:fs');const file=await download.path();
+  await page.waitForFunction(()=>!document.querySelector('#workshop-host').shadowRoot.querySelector('#ws-record')?.disabled,undefined,{timeout:120000});
+  const status=await page.locator('#workshop-host output').textContent();
+  assert(fs.existsSync(file),'Missing WebM file: '+status);
   const bytes=fs.readFileSync(file);
   assert(bytes.length>100);assert.equal(bytes.subarray(0,4).toString('hex'),'1a45dfa3');
+  const duration=await page.evaluate(async base64=>{
+    const v=document.createElement('video');v.preload='metadata';
+    const meta=new Promise((res,rej)=>{v.onloadedmetadata=()=>res([v.duration,v.videoWidth,v.videoHeight]);v.onerror=()=>rej(Error('Invalid WebM'));});
+    v.src='data:video/webm;base64,'+base64;return meta;
+  },bytes.toString('base64'));
+  assert.deepEqual(duration,[4,640,480]);
   console.log('Workshop passed: ten tools, persistent projects and shelf, independent variants, WebM export');
 };
