@@ -1,32 +1,28 @@
-# 3D Studio — Windows EXE build
+# 3D Studio для Windows
 
-This is the **experimental** desktop packaging of 3D Studio with the seven special tools. The editor and STL export are still alpha-quality; test before printing.
+Редактор 3D-моделей с экспортом STL. Основное моделирование работает без интернета. Поиск и загрузка моделей из внешних каталогов требуют подключения.
 
-## Get a Windows EXE without installing build tools locally
+## Скачать и запустить
 
-1. Create a GitHub repository (or a new branch of your existing repo) and upload **all the files and folders** from this archive, including `.github/workflows/windows-build.yml`.
-2. Open **Actions** → **Build Windows EXE** → **Run workflow**.
-3. Wait for the Windows build to finish successfully.
-4. Open the completed workflow run and download **3D-Studio-Windows-EXE** from **Artifacts**.
-5. Extract the artifact ZIP. It should contain the setup and portable `.exe` files.
-6. Test both EXEs on Windows before publishing them in **Releases**.
+1. Откройте [сборки Windows](https://github.com/s4001155-ai/3D-Studio/actions/workflows/build-windows.yml) и выберите успешную сборку нужной версии.
+2. В разделе **Artifacts** скачайте архив установщика. Для скачивания войдите в GitHub.
+3. Распакуйте ZIP, запустите файл **Setup.exe** (название включает версию) и откройте **3D Studio**. Редактор откроет окно проектов.
 
-If Actions is disabled, enable workflows for your repository. You may need to commit a `package-lock.json` after running `npm install` for reproducible builds.
+Установщик включает движок 3D, Electron и локальный сервер. Для установки достаточно Windows x64. Бета-сборки не подписаны цифровой подписью.
 
-## Build locally (developers only)
+## Проекты
 
-Install Node.js 22 or later and run:
+Редактор автоматически сохраняет активный проект на компьютере. Для переноса используйте сохранение в файл `.3dstudio` и кнопку «Открыть файл проекта». Перед обновлением с 5.4.2-beta.1 выгрузите доступные проекты в файлы. Старая версия сохраняла их по временным локальным адресам, новая использует постоянное хранилище. Перед печатью проверьте экспортированный STL в слайсере.
 
-```sh
+## Сборка из исходников
+
+На Windows x64 с Node.js 22 и Python 3.11 выполните из корня проекта
+
+```powershell
+python -m pip install pyinstaller
+python -m PyInstaller --clean --noconfirm --onefile --name studio-gateway --distpath app/dist app/serve.py
 npm install
 npm run dist:win
 ```
 
-## Important
-
-- End users do **not** need Node.js, Python, PowerShell, or a local server.
-- Three.js is bundled during the build; normal editing does not require downloading it at runtime.
-- This is **not digitally signed**. Windows SmartScreen may show a warning. Do not disable Windows security protections.
-- Browser projects are not automatically imported. Back up `.3dstudio` files and import them in the desktop version.
-- Project autosave uses app-local browser storage. Keep independent backups.
-- The seven special tools have not yet undergone full integration or print-safety testing.
+Установщик появится в папке `dist`. Для запуска редактора из исходников после сборки локального сервера и установки зависимостей используйте `npm start`.

@@ -1,2 +1,2 @@
-const {contextBridge,ipcRenderer}=require('electron');
-contextBridge.exposeInMainWorld('studio',{start:(token)=>ipcRenderer.send('studio:start',typeof token==='string'?token:'')});
+const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('studio', { start: () => ipcRenderer.send('studio:start') });

@@ -153,7 +153,7 @@ header .top-editor summary,#settingsToggle,#shapeTiles .shape-tile,#toast{backgr
 #labPanel button{padding:9px;margin:4px 3px 3px 0;background:#367ca9;color:white;border:0;border-radius:7px;cursor:pointer}
 #labPanel .labMessage{color:#ffdd8a;white-space:pre-wrap}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"}}</script><style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script><style>
 #quickPanel{position:fixed;right:12px;bottom:12px;z-index:180;width:320px;max-height:78vh;overflow:auto;background:#172a42;color:#eff7ff;border:1px solid #668db1;border-radius:12px;padding:12px;box-shadow:0 10px 30px #0008;font:13px system-ui}
 #quickPanel .qt-head{display:flex;align-items:center;justify-content:space-between;background:none;padding:0;margin:0}
 #quickPanel .qt-head button{width:30px}
@@ -1157,14 +1157,19 @@ textField.addEventListener('keydown',e=>{
 textField.addEventListener('pointerdown',e=>e.stopPropagation());
 textField.addEventListener('click',e=>e.stopPropagation());
 const shapeNames={cube:'Куб',sphere:'Сфера',cylinder:'Цилиндр',cone:'Конус',tapered:'Конический цилиндр',pyramid:'Пирамида',roof:'Треугольная призма',wedge:'Клин',hemisphere:'Полусфера',torus:'Тор',angularTorus:'Гранёный тор',diamond:'Ромбовидная фигура'};
-function add(type){
- saveUndo();
+function createShapeMesh(type,number){
  const mesh=new THREE.Mesh(shapeGeometry(type),material());
  mesh.userData.shape=type;
  mesh.userData.sides=48;
  mesh.userData.top=type==='cone'?0:16;
- mesh.name=(shapeNames[type]||type)+' '+(++seq);
- root.add(mesh);placeOnGround(mesh);select(mesh)
+ mesh.name=(shapeNames[type]||type)+' '+number;
+ placeOnGround(mesh);
+ return mesh;
+}
+function add(type){
+ saveUndo();
+ const mesh=createShapeMesh(type,++seq);
+ root.add(mesh);select(mesh)
 }
 $('newShape').addEventListener('change',e=>{if(e.target.value)add(e.target.value);e.target.value=''});
 function changeShapeParams(){
@@ -1218,7 +1223,7 @@ for(const [id,[axis,delta]] of Object.entries(moveMap)){
 }
 window.addEventListener('blur',stopHold);
 
-$('name').onchange=e=>{if(selected){selected.name=e.target.value;refresh()}};$('color').oninput=e=>{if(!selected)return;selected.traverse(o=>{if(o.isMesh)o.material.color.set(e.target.value)})};for(const t of ['cube','sphere','cylinder','cone'])$(t).onclick=()=>{saveUndo();add(t)};$('cat').onclick=()=>{saveUndo();cat()};
+$('name').onchange=e=>{if(selected){selected.name=e.target.value;refresh()}};$('color').oninput=e=>{if(!selected)return;selected.traverse(o=>{if(o.isMesh)o.material.color.set(e.target.value)})};for(const t of ['cube','sphere','cylinder','cone'])$(t).onclick=()=>add(t);$('cat').onclick=()=>{saveUndo();cat()};
 function duplicate(){if(!selected)return;saveUndo();const copy=selected.clone(true);copy.name=selected.name+' — копия';copy.position.x+=20;copy.traverse(o=>{if(o.isMesh)o.material=o.material.clone()});root.add(copy);select(copy);hideMenu()}
 $('duplicate').onclick=duplicate;$('menuDuplicate').onclick=duplicate;$('menuDelete').onclick=removeSelected;
 $('menuClose').onclick=hideMenu;$('menuReset').onclick=()=>{if(!selected)return;saveUndo();selected.rotation.set(0,0,0);showMenu(parseFloat($('contextMenu').style.left),parseFloat($('contextMenu').style.top));refresh()};
@@ -1660,9 +1665,9 @@ function getProjects(){
  try{const data=JSON.parse(localStorage.getItem(PROJECTS_KEY)||'[]');return Array.isArray(data)?data:[]}catch{return []}
 }
 function setProjects(items){localStorage.setItem(PROJECTS_KEY,JSON.stringify(items))}
-function projectPayload(){
- return {format:'3dstudio-project',version:1,name:activeProjectId?getProjects().find(p=>p.id===activeProjectId)?.name||'Проект':'Проект',
- scene:root.toJSON(),printer:{brand:document.getElementById('manufacturer')?.value,model:document.getElementById('printerModel')?.value,material:document.getElementById('filament')?.value},
+function projectPayload(group=root,name=activeProjectId?getProjects().find(p=>p.id===activeProjectId)?.name:'Проект'){
+ return {format:'3dstudio-project',version:1,name:name||'Проект',
+ scene:group.toJSON(),printer:{brand:document.getElementById('manufacturer')?.value,model:document.getElementById('printerModel')?.value,material:document.getElementById('filament')?.value},
  infill:document.getElementById('infillPercent')?.value,walls:document.getElementById('wallCount')?.value};
 }
 function captureProjectThumbnail(group=root){
@@ -1763,12 +1768,12 @@ function resetProjectScene(){
  root.clear();selected=null;undoStack.length=0;seq=0;refresh();
 }
 function openProject(id){
- if(activeProjectId&&activeProjectId!==id)saveActiveProject(true);
+ if(activeProjectId&&activeProjectId!==id&&!saveActiveProject(true))return;
  const p=getProjects().find(item=>item.id===id);
  if(!p)return alert('Проект не найден');
  try{
-  resetProjectScene();
   const obj=new THREE.ObjectLoader().parse(p.data.scene);
+  resetProjectScene();
   for(const child of [...obj.children])root.add(child);
   seq=root.children.length;
   activeProjectId=id;
@@ -1786,15 +1791,18 @@ function openProject(id){
  }catch(e){console.error(e);alert('Не удалось открыть проект. Возможно, файл повреждён.')}
 }
 function newProject(){
- if(activeProjectId)saveActiveProject(true);
- const name=document.getElementById('newProjectName').value.trim()||'Новый проект';
+ if(activeProjectId&&!saveActiveProject(true))return;
+ const name=document.getElementById('newProjectName').value.trim().slice(0,80)||'Новый проект';
  const id='p-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
- resetProjectScene();add('cube');
- const data=projectPayload();data.name=(name.trim()||'Новый проект').slice(0,80);
+ const group=new THREE.Group(),cube=createShapeMesh('cube',1);
+ group.add(cube);
  try{
-  const items=getProjects();items.push({id,name:data.name,updated:new Date().toISOString(),data,thumbnail:captureProjectThumbnail()});setProjects(items);
-  activeProjectId=id;lastSavedSnapshot=JSON.stringify(projectPayload());hideProjectHome();refresh();
- }catch(e){alert('Не удалось создать проект в локальном хранилище.')}
+  const data=projectPayload(group,name),items=getProjects();
+  items.push({id,name,updated:new Date().toISOString(),data,thumbnail:captureProjectThumbnail(group)});
+  setProjects(items);
+ }catch(e){alert('Не удалось создать проект в локальном хранилище.');return}
+ resetProjectScene();root.add(cube);seq=1;activeProjectId=id;
+ select(cube);lastSavedSnapshot=JSON.stringify(projectPayload());hideProjectHome();
 }
 function downloadProject(){
  if(!activeProjectId)return alert('Сначала создайте или откройте проект');
@@ -3031,7 +3039,7 @@ async function v5import(model,button){
   if(!r.ok){const msg=await r.json().catch(()=>({}));throw Error(msg.error||'Download HTTP '+r.status)}
   const bytes=await r.arrayBuffer();if(bytes.byteLength>45*1024*1024)throw Error('Archive too large');
   if(model.provider==='sketchfab'){
-   const {unzipSync}=await import('https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js');
+   const {unzipSync}=await import('three/addons/libs/fflate.module.js');
    const files=unzipSync(new Uint8Array(bytes));
    const names=Object.keys(files);const main=names.find(n=>n.toLowerCase().endsWith('.gltf'));
    if(!main)throw Error('В ZIP не найден scene.gltf');

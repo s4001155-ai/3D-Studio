@@ -1,8 +1,18 @@
-
-name: Build Windows EXE RC 5.3.1
+name: Build Windows EXE
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - app/**
+      - scripts/**
+      - main.cjs
+      - preload.cjs
+      - copy-vendor.cjs
+      - package*.json
+      - build/**
+      - .github/workflows/build-windows.yml
 
 jobs:
   windows:
@@ -44,6 +54,9 @@ jobs:
       - name: Build Windows installer
         run: npm run dist:win
 
+      - name: Check offline editing across two launches
+        run: node scripts/test-desktop.cjs
+
       - name: Verify packaged gateway exists
         shell: pwsh
         run: |
@@ -51,11 +64,15 @@ jobs:
           if (!(Test-Path $gateway)) {
             throw "Packaged gateway missing: $gateway"
           }
-          Write-Host "Gateway successfully packaged"
+          if (!(Test-Path "dist/win-unpacked/resources/web/vendor/three.module.js")) {
+            throw "Packaged 3D engine missing"
+          }
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          "STUDIO_VERSION=$version" >> $env:GITHUB_ENV
 
       - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
-          name: 3D-Studio-Windows-5.3.1-RC
+          name: 3D-Studio-Windows-${{ env.STUDIO_VERSION }}
           path: dist/*Setup*.exe
           if-no-files-found: error
