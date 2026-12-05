@@ -6,6 +6,21 @@
 
 <style>body{margin:0;background:#101827;color:#e9eef8;font:14px system-ui}header{padding:14px 20px;background:#1d293b;display:flex;gap:12px;align-items:center;flex-wrap:wrap}h2{margin:0 16px 0 0;font-size:19px}button,input,select{background:#293a51;border:1px solid #496078;border-radius:7px;color:white;padding:8px;cursor:pointer}button:hover{background:#365274}main{display:grid;grid-template-columns:260px 1fr 270px;height:calc(100vh - 70px)}aside{padding:16px;background:#192638;overflow:auto}#view{width:100%;height:100%;display:block;touch-action:none}label{display:block;margin:12px 0 5px;color:#b9c9df}input{width:90%;box-sizing:border-box}select{width:100%}.row{display:flex;gap:6px;flex-wrap:wrap}.row button{flex:1}#objects button{width:100%;text-align:left;margin:4px 0}.selected{outline:2px solid #66b8ff}small{color:#a6b7ce} @media(max-width:800px){main{grid-template-columns:1fr;height:auto}#view{height:52vh}aside{max-height:none}}button.holding{background:#2475ae!important;box-shadow:0 0 0 2px #5bb8ff inset}
 
+#v5ImportDialog{box-sizing:border-box;width:min(620px,calc(100vw - 32px));max-height:85vh;overflow:auto;background:#20344b;color:#eff6ff;border:1px solid #6c90b0;border-radius:12px;padding:22px;font:14px system-ui;box-shadow:0 18px 60px #0008}
+#v5ImportDialog::backdrop{background:#000b}
+#v5ImportDialog h3{margin:0 0 12px;overflow-wrap:anywhere}
+#v5ImportDialog p{line-height:1.5}
+#v5ImportDialog .v5-parts{max-height:35vh;overflow:auto;margin:12px 0}
+#v5ImportDialog .v5-part{display:flex;gap:10px;align-items:flex-start;margin:0;padding:8px 0;color:inherit}
+#v5ImportDialog input[type=checkbox]{width:auto;flex:0 0 auto;margin:3px 0;accent-color:#69b9ec}
+#v5ImportDialog .v5-part span{overflow-wrap:anywhere}
+#v5ImportDialog .v5-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+#v5ImportDialog button:disabled{opacity:.5;cursor:default}
+#v5ImportDialog button:focus-visible,#v5ImportDialog input:focus-visible{outline:2px solid #8fcfff;outline-offset:3px}
+#v5ImportDialog progress{display:block;width:100%;height:18px;margin:12px 0;accent-color:#69b9ec}
+#v5ImportDialog [hidden]{display:none!important}
+#v5ImportSummary,#v5ImportStatus{overflow-wrap:anywhere;line-height:1.5}
+
 
 #contextMenu{position:fixed;z-index:20;width:240px;background:#203149;border:1px solid #6483a6;border-radius:12px;padding:13px;box-shadow:0 15px 45px #0009;display:none}
 #contextMenu label{margin:8px 0 3px;font-size:12px}#contextMenu input{width:100%;padding:6px}
@@ -766,6 +781,7 @@ import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {OBJLoader} from 'three/addons/loaders/OBJLoader.js';
 import {STLLoader} from 'three/addons/loaders/STLLoader.js';
+import {IMPORT_LIMITS,fetchBytes,validateManifest,prepareStlParts,disposeMeshes,throwIfAborted} from './stl-import.mjs';
 
 import {FontLoader} from 'three/addons/loaders/FontLoader.js';
 import {TextGeometry} from 'three/addons/geometries/TextGeometry.js';
@@ -2945,7 +2961,7 @@ v5host.innerHTML=`<strong>🔎 Smart Model Search 5.3</strong>
 <button id="v5more" type="button" hidden>Другие модели / More</button>
 <small>Только реальные результаты каталога. Скачивание Sketchfab требует входа через OAuth; Thingiverse — API-доступа. Это тестовая интеграция, не подтверждённая на реальных аккаунтах.</small>`;
 const v5=id=>document.getElementById(id);
-let v5offset=0,v5query='',v5provider='',v5busy=false,v5seq=0;
+let v5offset=0,v5query='',v5provider='',v5busy=false,v5seq=0,v5importing=false;
 function v5status(s){v5('v5state').textContent=s}
 function v5img(url){try{const u=new URL(url,location.origin);if(u.origin===location.origin&&u.pathname.startsWith('/studio-v5/thumbnail/thingiverse/'))return u.href;return u.protocol==='https:'&&!u.username&&!u.password?u.href:null}catch{return null}}
 function v5addObject(object,model){
@@ -2967,59 +2983,128 @@ function v5addObject(object,model){
  flat.userData.importScale='Longest dimension normalized to 100mm: source units unknown';
  saveUndo();root.add(flat);select(flat);refresh();checkBounds();updateEstimate();
 }
-// 5.4.1: multipart STL import. Each selected STL becomes an independent root object.
-// STL files from one Thingiverse thing share one coordinate system. No per-part normalization.
+function v5formatBytes(bytes){return (bytes/(1024*1024)).toLocaleString('ru-RU',{maximumFractionDigits:2})+' МиБ'}
+function v5createImportDialog(model,controller){
+ const dialog=document.createElement('dialog');
+ dialog.id='v5ImportDialog';dialog.dataset.searchI18n='';dialog.lang='ru';
+ dialog.setAttribute('aria-labelledby','v5ImportTitle');
+ dialog.setAttribute('aria-describedby','v5ImportHelp');
+ dialog.innerHTML=`<h3 id="v5ImportTitle"></h3>
+ <p id="v5ImportHelp">Детали сохранят исходные размеры и взаимное расположение. Единицы STL считаются миллиметрами.</p>
+ <small id="v5ImportLimits"></small>
+ <div id="v5ImportStatus" role="status" aria-live="polite"></div>
+ <progress id="v5ImportProgress" max="100" aria-label="Получение текущего файла"></progress>
+ <div id="v5ImportSelection" hidden>
+  <div class="v5-actions"><button type="button" id="v5ImportAll">Выбрать всё</button><button type="button" id="v5ImportNone">Снять выбор</button></div>
+  <div id="v5ImportFiles" class="v5-parts"></div>
+  <div id="v5ImportSummary" role="status" aria-live="polite"></div>
+ </div>
+ <div class="v5-actions"><button type="button" id="v5ImportStart" hidden>Импортировать выбранные</button><button type="button" id="v5ImportCancel" autofocus>Отменить импорт</button></div>`;
+ const find=id=>dialog.querySelector('#'+id);
+ const status=find('v5ImportStatus'),progress=find('v5ImportProgress');
+ const start=find('v5ImportStart'),cancel=find('v5ImportCancel');
+ find('v5ImportTitle').textContent='Импорт STL — '+(model.title||model.id);
+ find('v5ImportLimits').textContent='До '+IMPORT_LIMITS.maxFiles+' деталей; '+v5formatBytes(IMPORT_LIMITS.maxFileBytes)+' на файл; '+v5formatBytes(IMPORT_LIMITS.maxTotalBytes)+' и '+IMPORT_LIMITS.maxTriangles.toLocaleString('ru-RU')+' треугольников за один импорт.';
+ status.textContent='Получаем список деталей…';
+ const abort=()=>{cancel.disabled=true;status.textContent='Отменяем импорт…';controller.abort()};
+ cancel.onclick=abort;
+ dialog.addEventListener('cancel',event=>{event.preventDefault();abort()});
+ // Keep Delete/Ctrl+Z in this modal from reaching the editor shortcuts.
+ dialog.addEventListener('keydown',event=>event.stopPropagation());
+ document.body.append(dialog);dialog.showModal();
+ return {
+  choose(files){
+   progress.hidden=true;status.textContent='Выберите детали для импорта.';
+   find('v5ImportSelection').hidden=false;start.hidden=false;
+   const inputs=files.map(file=>{
+    const row=document.createElement('label');row.className='v5-part';
+    const input=document.createElement('input');input.type='checkbox';
+    input.disabled=file.size>IMPORT_LIMITS.maxFileBytes;input.checked=!input.disabled;
+    const name=document.createElement('span');
+    name.textContent=file.name+' — '+(file.size===null?'размер неизвестен':v5formatBytes(file.size))+(input.disabled?' (превышен лимит файла)':'');
+    row.append(input,name);find('v5ImportFiles').append(row);return input;
+   });
+   const selection=()=>files.filter((_,index)=>inputs[index].checked);
+   const updateSelection=()=>{
+    const chosen=selection(),knownBytes=chosen.reduce((total,file)=>total+(file.size||0),0);
+    const unknown=chosen.some(file=>file.size===null),overLimit=knownBytes>IMPORT_LIMITS.maxTotalBytes;
+    find('v5ImportSummary').textContent='Выбрано: '+chosen.length+' из '+files.length+'. '+(unknown?'Известный объём: ':'Объём: ')+v5formatBytes(knownBytes)+'.'+(unknown?' Размер остальных файлов проверим при загрузке.':'')+(overLimit?' Снимите часть отметок: превышен общий лимит.':'');
+    start.disabled=chosen.length===0||overLimit;
+   };
+   inputs.forEach(input=>input.onchange=updateSelection);
+   find('v5ImportAll').onclick=()=>{inputs.forEach(input=>input.checked=!input.disabled);updateSelection()};
+   find('v5ImportNone').onclick=()=>{inputs.forEach(input=>input.checked=false);updateSelection()};
+   updateSelection();inputs.find(input=>!input.disabled)?.focus();
+   return new Promise(resolve=>{
+    let finished=false;
+    const finish=value=>{
+     if(finished)return;finished=true;
+     controller.signal.removeEventListener('abort',onAbort);
+     start.onclick=null;start.hidden=true;find('v5ImportSelection').hidden=true;
+     progress.hidden=false;resolve(value);
+    };
+    const onAbort=()=>finish(null);
+    controller.signal.addEventListener('abort',onAbort,{once:true});
+    start.onclick=()=>{if(!start.disabled)finish(selection())};
+    if(controller.signal.aborted)finish(null);
+   });
+  },
+  update(event){
+   const label=event.file?('Деталь '+(event.index+1)+' из '+event.count+': '+event.file.name):'';
+   progress.removeAttribute('value');
+   if(event.phase==='waiting')status.textContent=label+' — ожидаем файл из каталога…';
+   if(event.phase==='download'){
+    const percent=event.total>0?Math.min(100,Math.floor(event.loaded/event.total*100)):null;
+    if(percent!==null)progress.value=percent;
+    status.textContent=label+' — получение файла: '+(percent===null?v5formatBytes(event.loaded):percent+'% ('+v5formatBytes(event.loaded)+' из '+v5formatBytes(event.total)+')');
+   }
+   if(event.phase==='validate')status.textContent=label+' — проверяем геометрию…';
+   if(event.phase==='ready'){progress.value=100;status.textContent='Все детали проверены. Добавляем в проект…'}
+  },
+  close(){dialog.close();dialog.remove()}
+ };
+}
+// Prepare every selected part before a single scene/undo transaction.
+// Shared source coordinates are retained; only one translation is applied.
 async function v541ImportParts(model){
- const r=await fetch('/studio-v5/parts/thingiverse/'+encodeURIComponent(model.id));
- const manifest=await r.json().catch(()=>({}));
- if(!r.ok)throw Error(manifest.error||'Unable to list STL parts');
- const files=Array.isArray(manifest.files)?manifest.files:[];
- if(!files.length)throw Error('No STL parts available');
- const selected=await new Promise(resolve=>{
-  const overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;background:#000b;z-index:999999;display:grid;place-items:center';
-  const panel=document.createElement('div');panel.style.cssText='background:#20344b;color:white;border:1px solid #6c90b0;border-radius:12px;padding:20px;max-width:550px;width:90vw;max-height:80vh;overflow:auto;font:14px system-ui';
-  const heading=document.createElement('h3');heading.textContent='Import STL parts — '+model.title;panel.append(heading);
-  const help=document.createElement('p');help.textContent='Select the parts to import. All parts retain their shared coordinates and scale (STL units assumed millimetres).';panel.append(help);
-  const inputs=[];
-  for(const f of files){const row=document.createElement('label');row.style.cssText='display:flex;gap:9px;align-items:center;padding:6px 0';const cb=document.createElement('input');cb.type='checkbox';cb.checked=true;inputs.push(cb);const name=document.createElement('span');name.textContent=f.name;row.append(cb,name);panel.append(row)}
-  const buttons=document.createElement('div');buttons.style.cssText='display:flex;gap:12px;margin-top:15px';
-  const ok=document.createElement('button');ok.textContent='Import selected';
-  const cancel=document.createElement('button');cancel.textContent='Cancel';
-  const finish=v=>{overlay.remove();resolve(v)};
-  ok.onclick=()=>finish(files.filter((_,i)=>inputs[i].checked));cancel.onclick=()=>finish(null);
-  buttons.append(ok,cancel);panel.append(buttons);overlay.append(panel);document.body.append(overlay);
- });
- if(selected===null)return;
- if(!selected.length)throw Error('No parts selected');
- // Download and validate every part before mutating the scene (atomic import).
- const imported=[];
- for(const file of selected){
-  v5status('Downloading '+file.name+' ('+(imported.length+1)+'/'+selected.length+')…');
-  const response=await fetch('/studio-v5/part/thingiverse/'+encodeURIComponent(model.id)+'?file='+encodeURIComponent(file.id));
-  if(!response.ok){const detail=await response.json().catch(()=>({}));throw Error(file.name+': '+(detail.error||'HTTP '+response.status))}
-  const bytes=await response.arrayBuffer();
-  if(bytes.byteLength>45*1024*1024)throw Error(file.name+': exceeds 45 MB');
-  const geometry=new STLLoader().parse(bytes);
-  geometry.computeBoundingBox();
-  if(!geometry.boundingBox||geometry.boundingBox.isEmpty())throw Error(file.name+': empty geometry');
-  const mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:0x69b9ec,roughness:.7,side:THREE.DoubleSide}));
-  mesh.name=file.name;mesh.userData.sourceURL=model.url;mesh.userData.source='thingiverse';
-  mesh.userData.modelId=String(model.id);mesh.userData.fileId=String(file.id);
-  mesh.userData.license=model.license;mesh.userData.author=model.author;
-  mesh.userData.importScale='Original STL coordinates; assumed mm; verify dimensions';
-  imported.push(mesh);
+ const controller=new AbortController(),signal=controller.signal;
+ const ui=v5createImportDialog(model,controller);
+ let staged=[],committed=false;
+ try{
+  const bytes=await fetchBytes('/studio-v5/parts/thingiverse/'+encodeURIComponent(model.id),{
+   signal,maxBytes:IMPORT_LIMITS.manifestBytes,timeoutMs:IMPORT_LIMITS.requestTimeoutMs
+  });
+  let manifest;
+  try{manifest=JSON.parse(new TextDecoder().decode(bytes))}catch{throw Error('Каталог вернул некорректный список деталей.')}
+  const files=validateManifest(manifest);
+  const selectedFiles=await ui.choose(files);
+  throwIfAborted(signal);
+  if(!selectedFiles?.length)throw Error('Выберите хотя бы одну деталь.');
+  const prepared=await prepareStlParts({model,files:selectedFiles,THREE,STLLoader,signal,onProgress:event=>ui.update(event)});
+  staged=prepared.meshes;
+  throwIfAborted(signal);
+  const previousSelection=selected,previousUndo=undoStack.slice();
+  try{
+   saveUndo();
+   for(const mesh of staged)root.add(mesh);
+   select(staged[0]);refresh();checkBounds();updateEstimate();
+   committed=true;
+  }catch(error){
+   for(const mesh of staged)if(mesh.parent===root)root.remove(mesh);
+   undoStack.splice(0,undoStack.length,...previousUndo);selected=previousSelection;
+   try{refresh();checkBounds();updateEstimate()}catch(restoreError){console.error('Не удалось обновить интерфейс после отмены импорта',restoreError)}
+   throw error;
+  }
+  v5status('Добавлено деталей: '+staged.length+'. Исходные размеры и взаимное расположение сохранены. Проверьте единицы, лицензию и пригодность к печати.');
+ }finally{
+  if(!committed)disposeMeshes(staged);
+  ui.close();
  }
- // Translate all selected parts by exactly the same vector; no individual centering.
- const bounds=new THREE.Box3();imported.forEach(mesh=>bounds.expandByObject(mesh));
- const centre=bounds.getCenter(new THREE.Vector3());
- const offset=new THREE.Vector3(-centre.x,-bounds.min.y,-centre.z);
- saveUndo();
- for(const mesh of imported){mesh.position.copy(offset);root.add(mesh)}
- select(imported[0]);refresh();checkBounds();updateEstimate();
- v5status('Imported '+imported.length+' separate STL objects. Shared scale and relative positions preserved; verify source units and printability.');
 }
 async function v5import(model,button){
  if(!model.importable){v5status('Для загрузки нужен вход в аккаунт каталога. В тестовой сборке авторизация не настроена.');return}
+ if(v5importing||v5busy){v5status('Дождитесь завершения текущего поиска или импорта.');return}
+ v5importing=true;v5('v5find').disabled=true;v5('v5more').disabled=true;
  button.disabled=true;v5status('Запрашиваем разрешённый файл у каталога…');
  const urls=[];
  try{
@@ -3048,11 +3133,19 @@ async function v5import(model,button){
    v5addObject(loaded.scene,model);
   }else throw Error('Неизвестный формат модели');
   if(model.provider!=='thingiverse')v5status('Model added. Verify dimensions, license and printability.');
- }catch(e){console.error(e);v5status('Не удалось импортировать: '+e.message)}
- finally{urls.forEach(u=>URL.revokeObjectURL(u));button.disabled=false}
+ }catch(e){
+  if(e.name==='AbortError')v5status('Импорт отменён. Сцена не изменена.');
+  else if(e.name==='TimeoutError')v5status('Превышено время ожидания файла. Повторите импорт или выберите меньше деталей.');
+  else{console.error(e);v5status('Не удалось импортировать: '+e.message)}
+ }
+ finally{
+  urls.forEach(u=>URL.revokeObjectURL(u));button.disabled=false;v5importing=false;
+  v5('v5find').disabled=false;v5('v5more').disabled=false;
+  if(button.isConnected)button.focus();
+ }
 }
 async function v5search(more=false){
- if(v5busy)return;
+ if(v5busy||v5importing)return;
  const query=v5('v5q').value.trim(),provider=v5('v5source').value;
  if(!query){v5status('Введите название модели');return}
  if(query.length>160){v5status('Запрос слишком длинный');return}

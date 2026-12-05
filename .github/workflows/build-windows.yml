@@ -1,5 +1,5 @@
 
-name: Build Windows EXE RC 5.3.1
+name: Build 3D Studio Windows Public Beta 5.4.3
 
 on:
   workflow_dispatch:
@@ -39,23 +39,32 @@ jobs:
         run: node scripts/verify-gateway.cjs
 
       - name: Install Electron dependencies
-        run: npm install
+        run: npm ci
+
+      - name: Test STL import
+        run: npm test
 
       - name: Build Windows installer
         run: npm run dist:win
 
-      - name: Verify packaged gateway exists
+      - name: Verify packaged gateway and editor
         shell: pwsh
         run: |
           $gateway = "dist/win-unpacked/resources/studio-gateway.exe"
           if (!(Test-Path $gateway)) {
             throw "Packaged gateway missing: $gateway"
           }
-          Write-Host "Gateway successfully packaged"
+          if (!(Test-Path "dist/win-unpacked/resources/web/index.html")) {
+            throw "Packaged editor missing"
+          }
+          if (!(Test-Path "dist/win-unpacked/resources/web/stl-import.mjs")) {
+            throw "Packaged STL import module missing"
+          }
+          Write-Host "Gateway and editor successfully packaged"
 
       - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
-          name: 3D-Studio-Windows-5.3.1-RC
+          name: 3D-Studio-Windows-5.4.3-Beta
           path: dist/*Setup*.exe
           if-no-files-found: error

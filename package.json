@@ -1,17 +1,19 @@
 {
   "name": "3d-studio-public-beta",
-  "version": "5.4.2-beta.1",
+  "version": "5.4.3-beta.1",
   "private": true,
   "description": "3D Studio Windows desktop experimental STL import test",
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
+    "test": "node --test scripts/test-multipart.cjs scripts/test-import-ui.cjs",
     "verify:gateway": "node scripts/verify-gateway.cjs",
     "dist:win": "npm run verify:gateway && electron-builder --win nsis --x64 --publish never"
   },
   "devDependencies": {
     "electron": "^33.4.11",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^25.1.8",
+    "three": "0.161.0"
   },
   "build": {
     "appId": "com.studio3d.desktop.beta",
@@ -32,6 +34,10 @@
       {
         "from": "app/index.html",
         "to": "web/index.html"
+      },
+      {
+        "from": "app/stl-import.mjs",
+        "to": "web/stl-import.mjs"
       }
     ],
     "win": {
