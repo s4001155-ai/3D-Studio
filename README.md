@@ -1,32 +1,52 @@
-# 3D Studio — Windows EXE build
+# 3D Studio — Windows Public Beta 5.4.3
 
-This is the **experimental** desktop packaging of 3D Studio with the seven special tools. The editor and STL export are still alpha-quality; test before printing.
+Экспериментальный 3D-редактор на Electron и Three.js с локальным Python-сервером и импортом STL из Thingiverse.
 
-## Get a Windows EXE without installing build tools locally
+В этой версии улучшен импорт нескольких деталей: отмена, прогресс получения файла, проверка повреждённых STL, ограничение общего объёма и сложности, очистка временных ресурсов при ошибке. Размеры и взаимное расположение деталей сохраняются. Подробности и ограничения: [README-5.4.3-RU.md](README-5.4.3-RU.md).
 
-1. Create a GitHub repository (or a new branch of your existing repo) and upload **all the files and folders** from this archive, including `.github/workflows/windows-build.yml`.
-2. Open **Actions** → **Build Windows EXE** → **Run workflow**.
-3. Wait for the Windows build to finish successfully.
-4. Open the completed workflow run and download **3D-Studio-Windows-EXE** from **Artifacts**.
-5. Extract the artifact ZIP. It should contain the setup and portable `.exe` files.
-6. Test both EXEs on Windows before publishing them in **Releases**.
+## Получить установщик Windows через GitHub Actions
 
-If Actions is disabled, enable workflows for your repository. You may need to commit a `package-lock.json` after running `npm install` for reproducible builds.
+1. Откройте **Actions → Build 3D Studio Windows Public Beta 5.4.3 → Run workflow**.
+2. Выберите ветку с нужной версией исходников и запустите сборку.
+3. После успешного завершения скачайте артефакт **3D-Studio-Windows-5.4.3-Beta**.
+4. Распакуйте ZIP и запустите установщик `.exe` на Windows.
 
-## Build locally (developers only)
+Действующий сценарий находится в `.github/workflows/build-windows.yml`. Он собирает Python gateway, устанавливает зависимости из `package-lock.json`, выполняет тесты, упаковывает приложение и проверяет наличие HTML и модуля импорта в ресурсах. Сборка установщика запускается вручную; pull request автоматически запускает отдельные проверки.
 
-Install Node.js 22 or later and run:
+## Проверки для разработки
+
+Требуются Node.js 22+ и Python 3.11+. Для тестов не нужен бинарный Electron или доступ к Thingiverse:
 
 ```sh
-npm install
+npm ci --ignore-scripts
+npm test
+```
+
+Тесты используют настоящий Three.js / STLLoader версии 0.161.0 и искусственные STL-файлы. Сетевые ответы в тестах подменяются локальными fixtures.
+
+Для запуска редактора в браузере:
+
+```sh
+python app/serve.py --port 9003
+```
+
+Откройте `http://127.0.0.1:9003/`. В текущем редакторе Three.js загружается с CDN; полноценный автономный запуск без интернета ещё не обеспечен.
+
+## Сборка установщика локально на Windows
+
+```sh
+npm ci
+python -m pip install pyinstaller
+python -m PyInstaller --clean --noconfirm --onefile --name studio-gateway --distpath app/dist app/serve.py
+npm test
 npm run dist:win
 ```
 
-## Important
+Установщик появится в `dist/`. Конечному пользователю отдельно устанавливать Python и Node.js не нужно.
 
-- End users do **not** need Node.js, Python, PowerShell, or a local server.
-- Three.js is bundled during the build; normal editing does not require downloading it at runtime.
-- This is **not digitally signed**. Windows SmartScreen may show a warning. Do not disable Windows security protections.
-- Browser projects are not automatically imported. Back up `.3dstudio` files and import them in the desktop version.
-- Project autosave uses app-local browser storage. Keep independent backups.
-- The seven special tools have not yet undergone full integration or print-safety testing.
+## Статус версии
+
+- Для импорта Thingiverse нужен доступный Cloudflare Worker с маршрутами `/files` и `/part` из версии 5.4.2. Версия 5.4.3 сохраняет их контракт и не требует нового облачного кода.
+- Sketchfab остаётся экспериментальной интеграцией с отдельной авторизацией; изменения надёжности в этом выпуске относятся к многокомпонентному STL-импорту Thingiverse.
+- Автоматические тесты не заменяют проверку установленного Windows-приложения и ответов реального каталога.
+- Проекты сохраняются локально. Для переноса используйте скачивание проекта; пригодность модели к печати проверяйте в слайсере.
