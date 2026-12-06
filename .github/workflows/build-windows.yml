@@ -57,7 +57,23 @@ jobs:
       - name: Build Windows installer
         run: npm run dist:win
 
-      - name: Check offline editing across two launches
+      - name: Install the built EXE on Windows x64
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $setups = @(Get-ChildItem dist -File -Filter '*Setup*.exe')
+          if ($setups.Count -ne 1) { throw "Expected one NSIS setup" }
+          $dir = Join-Path $env:RUNNER_TEMP 'StudioReleaseTest'
+          $install = Start-Process -FilePath $setups[0].FullName -ArgumentList @('/S', "/D=$dir") -PassThru -Wait
+          if ($install.ExitCode -ne 0) { throw "Setup failed with exit code $($install.ExitCode)" }
+          $app = Get-Item -LiteralPath (Join-Path $dir '3D Studio.exe') -ErrorAction Stop
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ($app.VersionInfo.ProductVersion -notin @($version, "$version.0")) {
+            throw "Unexpected installed version: $($app.VersionInfo.ProductVersion)"
+          }
+          "STUDIO_TEST_EXE=$($app.FullName)" >> $env:GITHUB_ENV
+
+      - name: Check installed offline editor across two launches
         run: node scripts/test-desktop.cjs
 
       - name: Verify packaged gateway exists
@@ -80,7 +96,7 @@ jobs:
           path: dist/*Setup*.exe
           if-no-files-found: error
 
-  publish-workshop:
+  publish-stable:
     needs: windows
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -88,24 +104,38 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Identify Workshop release
+      - name: Identify release version
         id: version
-        run: echo "value=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
-      - name: Download verified installer
-        if: steps.version.outputs.value == '5.5.0-beta.1'
+        run: echo "value=$(jq -r .version package.json)" >> "$GITHUB_OUTPUT"
+      - name: Download tested Windows installer
+        if: steps.version.outputs.value == '5.5.0'
         uses: actions/download-artifact@v4
         with:
-          name: 3D-Studio-Windows-5.5.0-beta.1
+          name: 3D-Studio-Windows-5.5.0
           path: installer
-      - name: Publish Workshop beta
-        if: steps.version.outputs.value == '5.5.0-beta.1'
+      - name: Publish latest stable release
+        id: publish
+        if: steps.version.outputs.value == '5.5.0'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -eu
-          tag=v5.5.0-beta.1
-          if gh release view "$tag" >/dev/null 2>&1; then exit 0; fi
-          exe=(installer/*.exe)
-          test "${#exe[@]}" = 1
-          mv "${exe[0]}" 3D-Studio-Setup-5.5.0-beta.1-Windows-x64.exe
-          gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "3D Studio 5.5.0-beta.1 · Мастерская" --notes-file docs/release-5.5.0-beta.1.md 3D-Studio-Setup-5.5.0-beta.1-Windows-x64.exe
+          set -euo pipefail
+          tag=v5.5.0
+          if gh release view "$tag" > /dev/null 2>&1; then exit 0; fi
+          asset=3D-Studio-Setup-5.5.0-Windows-x64.exe
+          shopt -s nullglob
+          files=(installer/*.exe)
+          test "${#files[@]}" -eq 1
+          mv "${files[0]}" "$asset"
+          sha256sum "$asset" > "$asset.sha256"
+          gh release create "$tag" "$asset" "$asset.sha256" --latest --target "$GITHUB_SHA" --title "3D Studio 5.5.0" --notes-file docs/release-5.5.0.md
+          echo "published=true" >> "$GITHUB_OUTPUT"
+      - name: Verify the public EXE without authentication
+        if: steps.publish.outputs.published == 'true'
+        run: |
+          set -euo pipefail
+          asset=3D-Studio-Setup-5.5.0-Windows-x64.exe
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/latest/download/$asset"
+          mkdir public-download
+          curl --fail --location --silent --show-error --retry 4 --retry-all-errors --output "public-download/$asset" "$url"
+          (cd public-download && sha256sum --check "../$asset.sha256")

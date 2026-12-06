@@ -8,7 +8,7 @@ const { _electron: electron } = require('playwright-core');
 
 async function run(profile, phase) {
   const app = await electron.launch({
-    executablePath: path.resolve('dist/win-unpacked/3D Studio.exe'),
+    executablePath: process.env.STUDIO_TEST_EXE || path.resolve('dist/win-unpacked/3D Studio.exe'),
     args: ['--user-data-dir=' + profile, '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
       '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1'],
     timeout: 45000
