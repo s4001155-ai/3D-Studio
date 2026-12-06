@@ -76,7 +76,8 @@ function getCatalogPort() {
       if (gateway === child) stopGateway();
       reject(err);
     };
-    const timer = setTimeout(() => fail(new Error('Catalog startup timed out')), 35000);
+    // On the first installed launch, Windows can take longer to start the bundled executable.
+    const timer = setTimeout(() => fail(new Error('Catalog startup timed out after 90 seconds')), 90000);
     let output = '';
     function readPort(chunk) {
       output = (output + chunk.toString()).slice(-4096);

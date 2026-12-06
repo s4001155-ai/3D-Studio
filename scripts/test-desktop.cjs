@@ -13,6 +13,10 @@ async function run(profile, phase) {
       '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1'],
     timeout: 45000
   });
+  app.process().stderr?.on('data', chunk => {
+    const message = chunk.toString();
+    if (/Catalog unavailable|Gateway:|editor resource/i.test(message)) console.error(message.trim());
+  });
   const errors = [];
   let page;
   try {
@@ -24,8 +28,12 @@ async function run(profile, phase) {
     await page.waitForURL('studio://editor/', { timeout: 45000 });
     if (await page.locator('#retry').count()) throw Error('Gateway startup failed');
     await page.waitForFunction(() => typeof document.querySelector('#newProject')?.onclick === 'function');
-    const catalog = await page.evaluate(async () => (await fetch('/studio-v5/status')).json());
-    assert.equal(catalog.cloud, true);
+    const catalog = await page.evaluate(async () => {
+      const response = await fetch('/studio-v5/status');
+      return { status: response.status, data: await response.json() };
+    });
+    assert.equal(catalog.status, 200, JSON.stringify(catalog.data));
+    assert.equal(catalog.data.cloud, true);
     if (phase === 'create') {
       await page.evaluate(() => {
         document.querySelector('#newProjectName').value = 'Offline test';
