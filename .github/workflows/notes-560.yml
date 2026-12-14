@@ -1,0 +1,31 @@
+name: Publish English notes for 5.6.0
+on:
+  push:
+    branches: [main]
+    paths: ['docs/release-5.6.0.en.md']
+permissions:
+  contents: write
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Append the English translation to the existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/s4001155-ai/3D-Studio/releases/tags/v5.6.0 > release.json
+          python3 - <<'PY'
+          import json, pathlib
+          release = json.loads(pathlib.Path("release.json").read_text())
+          assert release["id"] == 481444332 and release["tag_name"] == "v5.6.0"
+          ru = release["body"]
+          assert ru.strip() == pathlib.Path("docs/release-5.6.0.md").read_text().strip()
+          en = pathlib.Path("docs/release-5.6.0.en.md").read_text().strip()
+          link = "[English release notes](https://github.com/s4001155-ai/3D-Studio/blob/main/docs/release-5.6.0.en.md)"
+          pathlib.Path("notes.json").write_text(json.dumps({"body": link + "\n\n" + ru.rstrip() + "\n\n---\n\n" + en}))
+          PY
+          gh api --method PATCH repos/s4001155-ai/3D-Studio/releases/481444332 --input notes.json --jq .html_url
