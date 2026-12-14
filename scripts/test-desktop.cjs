@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { _electron: electron } = require('playwright-core');
+const electron = require('./hidden-electron.cjs');
 
 async function run(profile, phase) {
   const app = await electron.launch({
@@ -21,8 +21,15 @@ async function run(profile, phase) {
   let page;
   try {
     page = await app.firstWindow();
+    const windows = await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().map(window => ({
+      visible: window.isVisible(), focused: window.isFocused(),
+      fullscreen: window.isFullScreen(), focusable: window.isFocusable()
+    })));
+    assert(windows.length > 0);
+    for (const state of windows) {
+      assert.deepEqual(state, { visible: false, focused: false, fullscreen: false, focusable: false });
+    }
     page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
-    page.on('dialog', async d => { console.error(d.message()); await d.dismiss(); });
     page.on('console', m => { if (m.type() === 'error') console.error(m.text()); });
     page.on('requestfailed', r => console.error('Request failed:', r.url(), r.failure()?.errorText));
     await page.waitForURL('studio://editor/', { timeout: 45000 });

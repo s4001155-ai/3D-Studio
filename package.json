@@ -1,6 +1,6 @@
 {
   "name": "3d-studio-public-beta",
-  "version": "5.5.0",
+  "version": "5.6.0",
   "private": true,
   "description": "3D Studio — редактор 3D-моделей для Windows с мастерской и экспортом STL",
   "main": "main.cjs",
@@ -25,6 +25,7 @@
     },
     "files": [
       "main.cjs",
+      "generated-plan.cjs",
       "preload.cjs",
       "package.json"
     ],

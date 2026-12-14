@@ -602,14 +602,28 @@ body.layout-custom #specialToolsPanel{max-height:min(72vh,calc(100dvh - 75px))}
   root.StudioQueryUI=Object.freeze({mount});
 })(globalThis);
 </script>
-<style id="query42CSS">#scV3Search #scQueryInput{display:block;box-sizing:border-box;width:100%;min-height:68px;resize:vertical;padding:9px;border:1px solid #6b8cad;border-radius:7px;background:#253a51;color:#f2f7ff;font:inherit;margin:6px 0 10px}#scV3Search .scQueryPromptLabel{display:block;font-size:13px;font-weight:650;margin-top:10px}</style><style id="v5css">#v5q{display:block;width:100%;min-height:64px;box-sizing:border-box;padding:8px}#v5source{display:block;width:100%;margin:8px 0}#v5cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.v5card{min-width:0;border:1px solid #52728c;padding:7px;border-radius:8px;display:grid;gap:5px}.v5card img{width:100%;aspect-ratio:1;object-fit:cover}.v5card strong{font-size:12px}.v5card small{font-size:10px}.v5card a{font-size:11px;color:#a9d7ff}.v5card button{font-size:11px;white-space:normal}#v5state{font-size:12px;margin:8px 0}</style></head><body>
+<style id="query42CSS">#scV3Search #scQueryInput{display:block;box-sizing:border-box;width:100%;min-height:68px;resize:vertical;padding:9px;border:1px solid #6b8cad;border-radius:7px;background:#253a51;color:#f2f7ff;font:inherit;margin:6px 0 10px}#scV3Search .scQueryPromptLabel{display:block;font-size:13px;font-weight:650;margin-top:10px}</style><style id="v5css">#v5q{display:block;width:100%;min-height:64px;box-sizing:border-box;padding:8px}#v5source{display:block;width:100%;margin:8px 0}#v5cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.v5card{min-width:0;border:1px solid #52728c;padding:7px;border-radius:8px;display:grid;gap:5px}.v5card img{width:100%;aspect-ratio:1;object-fit:cover}.v5card strong{font-size:12px}.v5card small{font-size:10px}.v5card a{font-size:11px;color:#a9d7ff}.v5card button{font-size:11px;white-space:normal}#v5state{font-size:12px;margin:8px 0}</style><style>
+#generateObjectDialog{box-sizing:border-box;width:min(520px,calc(100vw - 32px));max-height:90vh;overflow:auto;padding:20px;border:1px solid var(--ui-border,#56708b);border-radius:12px;background:var(--ui-panel,#192638);color:var(--ui-text,#ecf2fa);box-shadow:0 12px 48px #0006}
+#generateObjectDialog::backdrop{background:#08132391}
+#generateObjectDialog .gen-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+#generateObjectDialog h2{margin:0}
+#generateObjectClose{font-size:20px;padding:2px 10px}
+#generateObjectDialog label{display:block;margin:8px 0}
+#generateObjectPrompt{display:block;box-sizing:border-box;width:100%;padding:9px;margin:6px 0 10px;resize:vertical;font:inherit;border:1px solid var(--ui-border,#56708b);border-radius:6px;color:inherit;background:var(--ui-control,#293a51)}
+#generateObjectStatus:empty{display:none}
+#generateObjectDialog .gen-result[hidden]{display:none}
+#generateObjectDialog canvas{position:static;width:100%;height:auto;display:block;margin-top:12px;border-radius:6px}
+#generateObjectDialog .gen-angle{display:flex;gap:12px;align-items:center}
+#generateObjectDialog input[type=range]{flex:1}
+#generateObjectDialog .gen-info{overflow-wrap:anywhere}
+</style></head><body>
 <div hidden="" id="projectHome"><div class="home-panel">
 <div id="homeLanguageSlot"></div><h1>◈ 3D Studio</h1><p class="muted">Ваши проекты — создавайте, сохраняйте и возвращайтесь к работе.</p>
 <div class="project-actions"><input aria-label="Название нового проекта" id="newProjectName" maxlength="80" placeholder="Название проекта" style="min-width:190px;flex:1" type="text" value="Новый проект"/><button id="newProject">＋ Новый проект</button><button id="importProject">⬆ Открыть файл проекта</button><input accept=".json,.3dstudio" hidden="" id="projectFile" type="file"/></div>
 <h3>Сохранённые проекты</h3><div id="projectList"></div>
 <p class="muted" style="font-size:12px">Проекты сохраняются в этом браузере. Для переноса на другой компьютер используйте «Скачать проект».</p>
 </div></div>
-<header><h2>◈ 3D Studio</h2><div id="languageControl"><label for="uiLanguage">🌐 <span id="languageLabel">Язык</span></label><select id="uiLanguage" aria-label="Язык интерфейса"><option value="ru">Русский</option><option value="en">English</option><option value="zh">中文</option></select></div><div id="projectToolbar"><button id="homeProject">⌂ Проекты</button><button id="saveProject">💾 Сохранить</button><button id="downloadProject">⬇ Файл проекта</button></div><button id="cube">+ Куб</button><button id="sphere">+ Сфера</button><button id="cylinder">+ Цилиндр</button><button id="cone">+ Конус</button><button id="cat">🐈 Кошка</button><select id="newShape" style="width:170px"><option value="">+ Другие фигуры</option><option value="pyramid">Пирамида</option><option value="roof">Треугольная призма (крыша)</option><option value="wedge">Половина крыши (клин)</option><option value="hemisphere">Полусфера</option><option value="torus">Тор (пончик)</option><option value="angularTorus">Гранёный тор</option><option value="diamond">Ромбовидная фигура</option><option value="tapered">Конический цилиндр</option></select><button id="duplicate">⧉ Дублировать</button><button id="undo">↶ Отменить</button><button id="centerObject">◎ Центрировать объект</button><button id="resetView">⌖ Вид</button><button id="export">⬇ Экспорт STL</button></header><main><aside><b>Объекты</b><p><small><span id="platformInfo">Платформа: 220 × 220 мм, высота: 220 мм. Шаг сетки: 1 мм. При выходе за границы появится предупреждение.</span></small></p><div id="objects"></div><hr/>
+<header><h2>◈ 3D Studio</h2><div id="languageControl"><label for="uiLanguage">🌐 <span id="languageLabel">Язык</span></label><select id="uiLanguage" aria-label="Язык интерфейса"><option value="ru">Русский</option><option value="en">English</option><option value="zh">中文</option></select></div><div id="projectToolbar"><button id="homeProject">⌂ Проекты</button><button id="saveProject">💾 Сохранить</button><button id="downloadProject">⬇ Файл проекта</button></div><button id="cube">+ Куб</button><button id="sphere">+ Сфера</button><button id="cylinder">+ Цилиндр</button><button id="cone">+ Конус</button><button id="cat">🐈 Кошка</button><select id="newShape" style="width:170px"><option value="">+ Другие фигуры</option><option value="pyramid">Пирамида</option><option value="roof">Треугольная призма (крыша)</option><option value="wedge">Половина крыши (клин)</option><option value="hemisphere">Полусфера</option><option value="torus">Тор (пончик)</option><option value="angularTorus">Гранёный тор</option><option value="diamond">Ромбовидная фигура</option><option value="tapered">Конический цилиндр</option></select><button id="duplicate">⧉ Дублировать</button><button id="undo">↶ Отменить</button><button id="centerObject">◎ Центрировать объект</button><button id="resetView">⌖ Вид</button><button id="export">⬇ Экспорт STL</button></header><main><aside><b>Объекты</b><p><small><span id="platformInfo">Платформа: 220 × 220 мм, высота: 220 мм. Шаг перемещения: 1 мм. При выходе за границы появится предупреждение.</span></small></p><div id="objects"></div><hr/>
 <section id="timeEstimate" style="padding:12px;background:#25374e;border:1px solid #45627e;border-radius:10px;margin:12px 0">
 <b>⏱ Оценка времени печати</b>
 <div id="estimateScope" style="margin-top:8px;color:#b9c9df">Все объекты на платформе</div>
@@ -688,8 +702,8 @@ window.addEventListener('load',()=>{try{
  ['cube','sphere','cylinder','cone','cat','newShape'].forEach(id=>{const el=document.getElementById(id);if(el){el.classList.add('legacy-shapes');palette.appendChild(el)}});
  right.prepend(palette);
  // Скрываем старые подписи перенесённых элементов, оставляя габариты только в верхней панели.
- [...right.querySelectorAll('label')].forEach(el=>el.style.display='none');
- [...right.querySelectorAll('small')].forEach(el=>{if(!el.closest('#shapePalette'))el.style.display='none'});
+ [...right.querySelectorAll('label')].forEach(el=>{if(!el.closest('#smartCreationPanel'))el.style.display='none'});
+ [...right.querySelectorAll('small')].forEach(el=>{if(!el.closest('#shapePalette, #smartCreationPanel'))el.style.display='none'});
 
  const editor=document.createElement('div');editor.className='top-editor';
  const heading=document.createElement('b');heading.textContent='Параметры объекта';editor.appendChild(heading);
@@ -713,7 +727,7 @@ window.addEventListener('load',()=>{try{
  header.appendChild(editor);
  // Остальные команды (экспорт, отмена, центрирование) остаются в верхней строке.
  const updateHeight=()=>document.documentElement.style.setProperty('--header-height',header.offsetHeight+'px');
- updateHeight();if(typeof ResizeObserver!=='undefined')new ResizeObserver(updateHeight).observe(header);
+ updateHeight();if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>requestAnimationFrame(updateHeight)).observe(header);
 }catch(err){console.error('Ошибка перестановки панелей:',err);}
 });
 
@@ -759,9 +773,10 @@ window.addEventListener('unhandledrejection',e=>show(String(e.reason?.message||e
 </script><script type="module">
 import * as THREE from 'three';
 import {initWorkshop} from './workshop/workshop.js';
+import {initObjectGenerator} from './workshop/object-generator.js';
 let workshop;
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {STLExporter} from 'three/addons/exporters/STLExporter.js';
+import {binarySTL} from './workshop/binary-stl.js';
 import {OBJExporter} from 'three/addons/exporters/OBJExporter.js';
 import {PLYExporter} from 'three/addons/exporters/PLYExporter.js';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
@@ -827,12 +842,13 @@ function configurePrinter(){
  for(const option of filament.options){option.disabled=!printerProfile.materials.includes(option.value)}
  if(!printerProfile.materials.includes(filament.value))filament.value=printerProfile.materials.includes('PETG')?'PETG':printerProfile.materials[0];
  const {width,depth,height}=printerProfile;
- document.getElementById('printerInfo').textContent=`Область печати: ${width} × ${depth} × ${height} мм. Шаг сетки: 1 мм.`;
+ document.getElementById('printerInfo').textContent=`Область печати: ${width} × ${depth} × ${height} мм. Шаг перемещения: 1 мм.`;
  document.getElementById('estimateAccuracy').textContent=filament.value==='PETG'&&document.getElementById('printerModel').value==='5m'?'PETG на 5M: калибровка по 5 моделям.':'Ориентировочная оценка, не проверенная на выбранном принтере. Для точности используйте его слайсер.';
  rebuildGrid();
  boundary.geometry.dispose();boundary.geometry=new THREE.EdgesGeometry(new THREE.BoxGeometry(width,height,depth));boundary.position.y=height/2;
  clippingSides[0].constant=-width/2;clippingSides[1].constant=-width/2;clippingSides[3].constant=-height;clippingSides[4].constant=-depth/2;clippingSides[5].constant=-depth/2;
- document.getElementById('platformInfo').textContent=`Платформа: ${width} × ${depth} мм, высота: ${height} мм. Шаг сетки: 1 мм.`;
+ markSceneChanged();
+ document.getElementById('platformInfo').textContent=`Платформа: ${width} × ${depth} мм, высота: ${height} мм. Шаг перемещения: 1 мм.`;
  updateEstimate();
 }
 const canvas=document.querySelector('#view'),renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0x101827);const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(45,1,.1,5000);camera.position.set(220,190,260);const controls=new OrbitControls(camera,canvas);controls.target.set(0,60,0);controls.update();
@@ -855,11 +871,38 @@ canvas.addEventListener('wheel',event=>{
 },{passive:false});scene.add(new THREE.HemisphereLight(0xffffff,0x536178,2));const light=new THREE.DirectionalLight(0xffffff,2);light.position.set(60,120,100);scene.add(light);const grid=new THREE.GridHelper(220,220,0x57718b,0x304054);scene.add(grid);scene.add(new THREE.AxesHelper(45));const boundary=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(220,220,220)),new THREE.LineBasicMaterial({color:0x48b8ff,transparent:true,opacity:.45}));boundary.position.y=110;scene.add(boundary);
 const root=new THREE.Group();scene.add(root);
 const limitWarning=document.createElement('div');limitWarning.id='limitWarning';limitWarning.style.cssText='position:fixed;top:76px;left:50%;transform:translateX(-50%);background:#782d37;color:white;padding:12px 20px;border-radius:9px;z-index:40;display:none;box-shadow:0 6px 25px #0008';document.body.appendChild(limitWarning);
-function checkBounds(){root.updateMatrixWorld(true);let outside=[];for(const obj of root.children){const b=new THREE.Box3().setFromObject(obj);if(b.min.x < -printerProfile.width/2-1e-5 || b.max.x > printerProfile.width/2+1e-5 || b.min.z < -printerProfile.depth/2-1e-5 || b.max.z > printerProfile.depth/2+1e-5 || b.min.y < -0.02 || b.max.y > printerProfile.height+1e-5)outside.push(obj.name)}limitWarning.style.display=outside.length?'block':'none';limitWarning.textContent=outside.length?(()=>{
-const lang=localStorage.getItem('3dstudio.ui.language')||'en';
-const prefix=lang==='ru'?'⚠ Объект выходит за область печати':lang==='zh'?'⚠ 物体超出打印范围':'⚠ Object exceeds the build volume';
-return `${prefix} ${printerProfile.width} × ${printerProfile.depth} × ${printerProfile.height} mm: `+outside.join(', ');
-})():''}
+let boundsDirty=true, projectDirty=false, thumbnailDirty=false;
+function markProjectChanged(){
+ projectDirty=true;
+ thumbnailDirty=true;
+}
+function markSceneChanged(){
+ boundsDirty=true;
+ markProjectChanged();
+}
+function updatePrintBounds(){
+ if(!boundsDirty)return;
+ boundsDirty=false;
+ root.updateMatrixWorld(true);
+ const outside=[];
+ const nextCopies=new Map();
+ for(const obj of root.children){
+  if(!exceedsPrintVolume(objectBounds.setFromObject(obj),1e-5).some(Boolean))continue;
+  outside.push(obj.name);
+  obj.traverse(mesh=>{
+   if(mesh.isMesh)updateOverflowMesh(mesh,nextCopies);
+  });
+ }
+ for(const copies of overflowCopies.values()){
+  for(const copy of copies)if(copy)overflowGroup.remove(copy);
+ }
+ overflowCopies=nextCopies;
+ limitWarning.style.display=outside.length?'block':'none';
+ const lang=localStorage.getItem('3dstudio.ui.language')||'en';
+ const prefix=lang==='ru'?'⚠ Объект выходит за область печати':lang==='zh'?'⚠ 物体超出打印范围':'⚠ Object exceeds the build volume';
+ limitWarning.textContent=outside.length?
+  prefix+' '+printerProfile.width+' × '+printerProfile.depth+' × '+printerProfile.height+' mm: '+outside.join(', '):'';
+}
 function snap(v){return Math.round(v)}
 // Красным окрашивается только реальная геометрия за границей области печати.
 renderer.localClippingEnabled=true;
@@ -872,36 +915,39 @@ const clippingSides=[
   new THREE.Plane(new THREE.Vector3(0,0,-1),-110),// Z < -110
   new THREE.Plane(new THREE.Vector3(0,0,1),-110)  // Z > 110
 ];
-let overflowCopies=[];
-function highlightOverflow(){
-  root.updateMatrixWorld(true);
-  const meshes=[];
-  root.traverse(o=>{if(o.isMesh)meshes.push(o)});
-  const signature=meshes.map(m=>m.uuid).join('|');
-  if(highlightOverflow.signature!==signature){
-    for(const o of overflowCopies){overflowGroup.remove(o);o.material.dispose()}
-    overflowCopies=[];
-    for(const mesh of meshes){
-      for(const plane of clippingSides){
-        const mat=new THREE.MeshBasicMaterial({color:0xff2539,transparent:true,opacity:.85,side:THREE.DoubleSide,depthTest:true,depthWrite:false,clippingPlanes:[plane],clipIntersection:false});
-        const copy=new THREE.Mesh(mesh.geometry,mat);
-        copy.matrixAutoUpdate=false;copy.renderOrder=100;
-        copy.userData.source=mesh;copy.userData.sideIndex=clippingSides.indexOf(plane);
-        overflowGroup.add(copy);overflowCopies.push(copy);
-      }
-    }
-    highlightOverflow.signature=signature;
+const objectBounds=new THREE.Box3();
+const overflowMaterials=clippingSides.map(plane=>new THREE.MeshBasicMaterial({
+ color:0xff2539,transparent:true,opacity:.85,side:THREE.DoubleSide,depthTest:true,depthWrite:false,clippingPlanes:[plane]
+}));
+let overflowCopies=new Map();
+function exceedsPrintVolume(box,tolerance){
+ const {width,depth,height}=printerProfile;
+ return [box.min.x < -width/2-tolerance,box.max.x > width/2+tolerance,
+  box.min.y < -0.02,box.max.y > height+tolerance,
+  box.min.z < -depth/2-tolerance,box.max.z > depth/2+tolerance];
+}
+function updateOverflowMesh(mesh,nextCopies){
+ const beyond=exceedsPrintVolume(objectBounds.setFromObject(mesh),0.02);
+ const copies=overflowCopies.get(mesh);
+ overflowCopies.delete(mesh);
+ for(let side=0;side<beyond.length;side++){
+  let copy=copies?.[side];
+  if(!beyond[side]){
+   if(copy)overflowGroup.remove(copy);
+   continue;
   }
-  for(const copy of overflowCopies){
-    const source=copy.userData.source;
-    const bounds=new THREE.Box3().setFromObject(source);
-    const tolerance=0.02;
-    const beyond=[bounds.min.x < -printerProfile.width/2-tolerance,bounds.max.x > printerProfile.width/2+tolerance,
-      bounds.min.y < -tolerance,bounds.max.y > printerProfile.height+tolerance,
-      bounds.min.z < -printerProfile.depth/2-tolerance,bounds.max.z > printerProfile.depth/2+tolerance];
-    copy.visible=beyond[copy.userData.sideIndex];
-    if(copy.visible){copy.matrix.copy(source.matrixWorld);copy.matrixWorldNeedsUpdate=true}
+  if(!copy){
+   copy=new THREE.Mesh(mesh.geometry,overflowMaterials[side]);
+   copy.matrixAutoUpdate=false;
+   copy.renderOrder=100;
+   overflowGroup.add(copy);
   }
+  copy.geometry=mesh.geometry;
+  copy.matrix.copy(mesh.matrixWorld);
+  copy.matrixWorldNeedsUpdate=true;
+  if(!nextCopies.has(mesh))nextCopies.set(mesh,[]);
+  nextCopies.get(mesh)[side]=copy;
+ }
 }
 
 let selected=null,seq=0;let undoStack=[];const $=id=>document.getElementById(id);
@@ -975,15 +1021,15 @@ function updateEstimate(){
  output.textContent=formatPrintTime(minutes);
  output.title='Калиброванная приближённая оценка по пяти эталонам; не заменяет слайсинг G-code';
 }
-$('infillPercent').addEventListener('input',updateEstimate);
-$('wallCount').addEventListener('input',updateEstimate);
+$('infillPercent').addEventListener('input',()=>{markProjectChanged();updateEstimate()});
+$('wallCount').addEventListener('input',()=>{markProjectChanged();updateEstimate()});
 document.getElementById('manufacturer').addEventListener('change',populateModels);
 document.getElementById('printerModel').addEventListener('change',configurePrinter);
 document.getElementById('filament').addEventListener('change',configurePrinter);
 populateModels();
 setInterval(()=>{if(document.visibilityState==='visible' && document.getElementById('projectHome').hidden)updateEstimate()},3500);
 
-function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera);checkBounds();highlightOverflow()}loop();
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);function loop(){requestAnimationFrame(loop);controls.update();updatePrintBounds();renderer.render(scene,camera)}loop();
 // Устанавливаем нижнюю точку геометрии точно на плоскость земли (Y=0).
 function placeOnGround(object){
   object.updateMatrixWorld(true);
@@ -1015,8 +1061,8 @@ function shapeGeometry(type,params={}){
  case 'roof':return roofGeometry();
  case 'wedge':return roofGeometry(36,30,40,true);
  case 'hemisphere':return new THREE.SphereGeometry(18,48,24,0,Math.PI*2,0,Math.PI/2);
- case 'torus':{const g=new THREE.TorusGeometry(20,7,16,64);g.rotateX(Math.PI/2);return g}
- case 'angularTorus':{const g=new THREE.TorusGeometry(20,7,4,10);g.rotateX(Math.PI/2);return g}
+ case 'torus':{const g=new THREE.TorusGeometry(20,7,16,64);g.rotateX(Math.PI/2);return new THREE.BufferGeometry().copy(g)}
+ case 'angularTorus':{const g=new THREE.TorusGeometry(20,7,4,10);g.rotateX(Math.PI/2);return new THREE.BufferGeometry().copy(g)}
  case 'diamond':return new THREE.OctahedronGeometry(22,0);
  default:return new THREE.BoxGeometry(30,30,30)
  }
@@ -1134,7 +1180,7 @@ function addText(){
  const mesh=new THREE.Mesh(buildTextGeometry('Текст'),material());
  mesh.userData.shape='text';mesh.userData.text='Текст';mesh.userData.textHeightMM=2;
  mesh.name='Текст '+(++seq);
- root.add(mesh);placeOnGround(mesh);enforceTextHeight(mesh,2);select(mesh);
+ root.add(mesh);placeOnGround(mesh);enforceTextHeight(mesh,2);select(mesh);markSceneChanged();
 }
 window.addEventListener('studio-add-text',addText);
 function changeText(value){
@@ -1148,7 +1194,7 @@ function changeText(value){
  setBottomY(obj,floor);
  obj.userData.text=value;
  old.dispose();
- checkBounds();updateEstimate();
+ markSceneChanged();updateEstimate();
 }
 document.getElementById('textContent').addEventListener('focus',()=>{if(selected)saveUndo()});
 const textField=document.getElementById('textContent');
@@ -1171,7 +1217,7 @@ function createShapeMesh(type,number){
 function add(type){
  saveUndo();
  const mesh=createShapeMesh(type,++seq);
- root.add(mesh);select(mesh)
+ root.add(mesh);select(mesh);markSceneChanged();
 }
 $('newShape').addEventListener('change',e=>{if(e.target.value)add(e.target.value);e.target.value=''});
 function changeShapeParams(){
@@ -1188,35 +1234,48 @@ function changeShapeParams(){
  const newSize=dimensions(selected);
  for(const axis of ['x','y','z'])if(newSize[axis]>1e-7)selected.scale[axis]*=oldSize[axis]/newSize[axis];
  setBottomY(selected,oldBottom);
- old.dispose();$('sidesSlider').value=sides;$('sidesNumber').value=sides*1;
+ old.dispose();markSceneChanged();$('sidesSlider').value=sides;$('sidesNumber').value=sides*1;
  refresh()
 }
 $('sidesSlider').oninput=e=>{$('sidesNumber').value=e.target.value;changeShapeParams()};
 $('sidesNumber').onchange=changeShapeParams;
 $('topDiameter').onchange=changeShapeParams;
-function cat(){const group=new THREE.Group();group.name='Кошка '+(++seq);const mat=material();function part(g,x,y,z, sx=1,sy=1,sz=1){const m=new THREE.Mesh(g,mat.clone());m.position.set(x,y,z);m.scale.set(sx,sy,sz);group.add(m)}const ball=(r,x,y,z,sx=1,sy=1,sz=1)=>part(new THREE.SphereGeometry(r,24,16),x,y,z,sx,sy,sz);ball(17,0,23,0,1,1.3,.85);ball(14,0,49,4);for(const s of [-1,1]){part(new THREE.ConeGeometry(6,16,4),s*9,64,4,1,1,1);ball(6,s*10,8,11,.8,1.6,1);ball(2,s*6,51,16,.7,1,0.5)}ball(2,0,45,18);for(let i=0;i<7;i++){ball(5,19+i*2,12+i*4,-8+i*1.5,.8,.9,.8)}group.position.y=0;root.add(group);placeOnGround(group);select(group)}
+function cat(){const group=new THREE.Group();group.name='Кошка '+(++seq);const mat=material();function part(g,x,y,z, sx=1,sy=1,sz=1){const m=new THREE.Mesh(g,mat.clone());m.position.set(x,y,z);m.scale.set(sx,sy,sz);group.add(m)}const ball=(r,x,y,z,sx=1,sy=1,sz=1)=>part(new THREE.SphereGeometry(r,24,16),x,y,z,sx,sy,sz);ball(17,0,23,0,1,1.3,.85);ball(14,0,49,4);for(const s of [-1,1]){part(new THREE.ConeGeometry(6,16,4),s*9,64,4,1,1,1);ball(6,s*10,8,11,.8,1.6,1);ball(2,s*6,51,16,.7,1,0.5)}ball(2,0,45,18);for(let i=0;i<7;i++){ball(5,19+i*2,12+i*4,-8+i*1.5,.8,.9,.8)}group.position.y=0;root.add(group);placeOnGround(group);select(group);markSceneChanged()}
 let showDimensionsFromContext=false;
 function select(o){if(o!==selected)showDimensionsFromContext=false;selected=o;refresh();if(!o)hideMenu()}
 function hideMenu(){document.getElementById('contextMenu').style.display='none'}
 function saveUndo(){undoStack.push(root.children.map(o=>o.clone(true)));if(undoStack.length>25)undoStack.shift()}
-function showMenu(x,y){if(!selected)return;const menu=$('contextMenu');$('menuTitle').textContent=selected.name;const textSettings=$('textSettings');textSettings.style.display=selected.userData.shape==='text'?'block':'none';if(selected.userData.shape==='text')$('textContent').value=selected.userData.text||'Текст';const settings=$('meshSettings');const configurable=selected.isMesh&&['cylinder','cone','tapered'].includes(selected.userData.shape);settings.style.display=configurable?'block':'none';if(configurable){$('sidesNumber').value=selected.userData.sides||48;$('sidesSlider').value=selected.userData.sides||48;$('topDiameter').value=(selected.userData.top??16)*2}const wrap=$('menuRot');wrap.innerHTML='';['x','y','z'].forEach(axis=>{const label=document.createElement('label');label.textContent='Ось '+axis.toUpperCase();const inp=document.createElement('input');inp.type='number';inp.step='5';inp.value=THREE.MathUtils.radToDeg(selected.rotation[axis]).toFixed(1);inp.onfocus=()=>saveUndo();inp.oninput=()=>{if(selected){selected.rotation[axis]=THREE.MathUtils.degToRad(Number(inp.value)||0);refreshRotationPanel();refresh()}};label.appendChild(inp);wrap.appendChild(label)});menu.style.display='block';menu.style.left=Math.max(8,Math.min(x,innerWidth-260))+'px';menu.style.top=Math.max(8,Math.min(y,innerHeight-(configurable?550:selected.userData.shape==='text'?420:330)))+'px'}
+function showMenu(x,y){if(!selected)return;const menu=$('contextMenu');$('menuTitle').textContent=selected.name;const textSettings=$('textSettings');textSettings.style.display=selected.userData.shape==='text'?'block':'none';if(selected.userData.shape==='text')$('textContent').value=selected.userData.text||'Текст';const settings=$('meshSettings');const configurable=selected.isMesh&&['cylinder','cone','tapered'].includes(selected.userData.shape);settings.style.display=configurable?'block':'none';if(configurable){$('sidesNumber').value=selected.userData.sides||48;$('sidesSlider').value=selected.userData.sides||48;$('topDiameter').value=(selected.userData.top??16)*2}const wrap=$('menuRot');wrap.innerHTML='';['x','y','z'].forEach(axis=>{const label=document.createElement('label');label.textContent='Ось '+axis.toUpperCase();const inp=document.createElement('input');inp.type='number';inp.step='5';inp.value=THREE.MathUtils.radToDeg(selected.rotation[axis]).toFixed(1);inp.onfocus=()=>saveUndo();inp.oninput=()=>{if(selected){selected.rotation[axis]=THREE.MathUtils.degToRad(Number(inp.value)||0);refreshRotationPanel();markSceneChanged();refresh()}};label.appendChild(inp);wrap.appendChild(label)});menu.style.display='block';menu.style.left=Math.max(8,Math.min(x,innerWidth-260))+'px';menu.style.top=Math.max(8,Math.min(y,innerHeight-(configurable?550:selected.userData.shape==='text'?420:330)))+'px'}
 function refreshRotationPanel(){const ins=$('rotation').querySelectorAll('input');['x','y','z'].forEach((a,i)=>{if(ins[i]&&selected)ins[i].value=THREE.MathUtils.radToDeg(selected.rotation[a]).toFixed(1)})}
 function dimensions(o){if(!o)return new THREE.Vector3();o.updateMatrixWorld(true);return new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3())}
 function bottomY(obj){obj.updateMatrixWorld(true);return new THREE.Box3().setFromObject(obj).min.y}
 function setBottomY(obj,value){obj.position.y+=value-bottomY(obj)}
-function refresh(){const list=$('objects');list.innerHTML='';root.children.forEach(o=>{const b=document.createElement('button');b.textContent=o.name;b.className=o===selected?'selected':'';b.onclick=()=>select(o);list.appendChild(b)});$('name').value=selected?.name||'';$('color').value=selected?'#'+(selected.isMesh?selected.material.color:selected.children[0].material.color).getHexString():'#57b4ff';for(const key of ['position','scale','rotation']){const div=$(key);div.innerHTML='';['x','y','z'].forEach(axis=>{const inp=document.createElement('input');inp.type='number';inp.step=key==='rotation'?'5':'1';inp.min=key==='scale'?'0.1':'';inp.style.width='30%';inp.title=axis.toUpperCase()+' ('+(key==='rotation'?'°':'мм')+')';inp.setAttribute('aria-label',inp.title);const dim=selected?dimensions(selected):new THREE.Vector3();inp.value=selected?(key==='rotation'?THREE.MathUtils.radToDeg(selected.rotation[axis]).toFixed(1):key==='scale'?dim[axis].toFixed(1):(axis==='y'?bottomY(selected):selected.position[axis]).toFixed(1)):0;inp.onfocus=()=>{if(selected)saveUndo()};inp.oninput=()=>{if(!selected||inp.value===''||inp.value==='-'||inp.value==='.')return;const value=Number(inp.value);if(!Number.isFinite(value))return;if(key==='rotation')selected.rotation[axis]=THREE.MathUtils.degToRad(value);else if(key==='position'){if(axis==='y')setBottomY(selected,snap(value));else selected.position[axis]=snap(value)}else{if(value<=0){alert('Размер должен быть больше 0 мм');refresh();return}const current=dimensions(selected)[axis];if(current>1e-8){const floor=bottomY(selected);selected.scale[axis]*=value/current;setBottomY(selected,floor)}else{alert('Невозможно изменить нулевой размер по этой оси');refresh();return}}checkBounds();updateEstimate()};inp.onchange=()=>{if(selected)refresh()};const wrap=document.createElement('div');wrap.style.cssText='width:30%;display:flex;flex-direction:column;gap:3px';const tag=document.createElement('small');tag.textContent=axis.toUpperCase()+(key==='rotation'?' (°)':' (мм)');wrap.appendChild(tag);inp.style.width='100%';wrap.appendChild(inp);div.appendChild(wrap)})}}
+function refresh(){const list=$('objects');list.innerHTML='';root.children.forEach(o=>{const b=document.createElement('button');b.textContent=o.name;b.className=o===selected?'selected':'';b.onclick=()=>select(o);list.appendChild(b)});$('name').value=selected?.name||'';$('color').value=selected?'#'+(selected.isMesh?selected.material.color:selected.children[0].material.color).getHexString():'#57b4ff';for(const key of ['position','scale','rotation']){const div=$(key);div.innerHTML='';['x','y','z'].forEach(axis=>{const inp=document.createElement('input');inp.type='number';inp.step=key==='rotation'?'5':'1';inp.min=key==='scale'?'0.1':'';inp.style.width='30%';inp.title=axis.toUpperCase()+' ('+(key==='rotation'?'°':'мм')+')';inp.setAttribute('aria-label',inp.title);const dim=selected?dimensions(selected):new THREE.Vector3();inp.value=selected?(key==='rotation'?THREE.MathUtils.radToDeg(selected.rotation[axis]).toFixed(1):key==='scale'?dim[axis].toFixed(1):(axis==='y'?bottomY(selected):selected.position[axis]).toFixed(1)):0;inp.onfocus=()=>{if(selected)saveUndo()};inp.oninput=()=>{if(!selected||inp.value===''||inp.value==='-'||inp.value==='.')return;const value=Number(inp.value);if(!Number.isFinite(value))return;if(key==='rotation')selected.rotation[axis]=THREE.MathUtils.degToRad(value);else if(key==='position'){if(axis==='y')setBottomY(selected,snap(value));else selected.position[axis]=snap(value)}else{if(value<=0){alert('Размер должен быть больше 0 мм');refresh();return}const current=dimensions(selected)[axis];if(current>1e-8){const floor=bottomY(selected);selected.scale[axis]*=value/current;setBottomY(selected,floor)}else{alert('Невозможно изменить нулевой размер по этой оси');refresh();return}}markSceneChanged();updateEstimate()};inp.onchange=()=>{if(selected)refresh()};const wrap=document.createElement('div');wrap.style.cssText='width:30%;display:flex;flex-direction:column;gap:3px';const tag=document.createElement('small');tag.textContent=axis.toUpperCase()+(key==='rotation'?' (°)':' (мм)');wrap.appendChild(tag);inp.style.width='100%';wrap.appendChild(inp);div.appendChild(wrap)})}}
 // Перемещение выбранного объекта мышью по горизонтальной плоскости.
 const raycaster=new THREE.Raycaster(), pointer=new THREE.Vector2(), dragPlane=new THREE.Plane(), hit=new THREE.Vector3(), offset=new THREE.Vector3();let dragging=false,dragTarget=null;
 function setPointer(e){const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);raycaster.setFromCamera(pointer,camera)}
 canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;showDimensionsFromContext=false;setPointer(e);const hits=raycaster.intersectObjects(root.children,true);if(!hits.length){hideMenu();select(null);return}let obj=hits[0].object;while(obj.parent&&obj.parent!==root)obj=obj.parent;if(obj.parent!==root)return;hideMenu();select(obj);saveUndo();dragTarget=obj;dragPlane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0,1,0),obj.position);if(raycaster.ray.intersectPlane(dragPlane,hit)){offset.copy(obj.position).sub(hit);dragging=true;controls.enabled=false;canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing'}});
-canvas.addEventListener('pointermove',e=>{setPointer(e);if(dragging&&dragTarget){if(raycaster.ray.intersectPlane(dragPlane,hit)){dragTarget.position.x=snap(hit.x+offset.x);dragTarget.position.z=snap(hit.z+offset.z);workshop?.dragMove(dragTarget);refreshParametersOnly()}}else{canvas.style.cursor=raycaster.intersectObjects(root.children,true).length?'grab':'auto'}});
+canvas.addEventListener('pointermove',e=>{
+ setPointer(e);
+ if(dragging&&dragTarget){
+  if(!raycaster.ray.intersectPlane(dragPlane,hit))return;
+  const x=snap(hit.x+offset.x),z=snap(hit.z+offset.z);
+  const moved=x!==dragTarget.position.x||z!==dragTarget.position.z;
+  dragTarget.position.x=x;
+  dragTarget.position.z=z;
+  workshop?.dragMove(dragTarget);
+  if(moved){markSceneChanged();refreshParametersOnly();}
+ }else{
+  canvas.style.cursor=raycaster.intersectObjects(root.children,true).length?'grab':'auto';
+ }
+});
 function finishDrag(e){if(dragging){workshop?.dragEnd(dragTarget,e.type==='pointerup');dragging=false;dragTarget=null;controls.enabled=true;canvas.style.cursor='auto';if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId)}}
 canvas.addEventListener('pointerup',finishDrag);canvas.addEventListener('pointercancel',finishDrag);
 function refreshParametersOnly(){const inputs=$('position').querySelectorAll('input');['x','y','z'].forEach((axis,i)=>{if(inputs[i]&&selected)inputs[i].value=(axis==='y'?bottomY(selected):selected.position[axis]).toFixed(1)})}
 const moveMap={moveLeft:['x',-1],moveRight:['x',1],moveBack:['z',-1],moveFront:['z',1],moveDown:['y',-1],moveUp:['y',1]};
 let holdTimer=null,holdDelay=null,holdButton=null;
 function stopHold(){clearInterval(holdTimer);clearTimeout(holdDelay);holdTimer=null;holdDelay=null;if(holdButton){holdButton.classList.remove('holding');holdButton=null}}
-function moveOne(axis,delta){if(!selected)return;if(axis==='y')setBottomY(selected,snap(bottomY(selected))+delta);else selected.position[axis]=snap(selected.position[axis])+delta;refresh()}
+function moveOne(axis,delta){if(!selected)return;if(axis==='y')setBottomY(selected,snap(bottomY(selected))+delta);else selected.position[axis]=snap(selected.position[axis])+delta;markSceneChanged();refresh()}
 for(const [id,[axis,delta]] of Object.entries(moveMap)){
  const btn=$(id);
  btn.addEventListener('pointerdown',e=>{if(e.button!==0||!selected)return;e.preventDefault();stopHold();saveUndo();holdButton=btn;btn.classList.add('holding');btn.setPointerCapture(e.pointerId);moveOne(axis,delta);holdDelay=setTimeout(()=>{holdTimer=setInterval(()=>moveOne(axis,delta),45)},330)});
@@ -1225,12 +1284,29 @@ for(const [id,[axis,delta]] of Object.entries(moveMap)){
 }
 window.addEventListener('blur',stopHold);
 
-$('name').onchange=e=>{if(selected){selected.name=e.target.value;refresh()}};$('color').oninput=e=>{if(!selected)return;selected.traverse(o=>{if(o.isMesh)o.material.color.set(e.target.value)})};for(const t of ['cube','sphere','cylinder','cone'])$(t).onclick=()=>add(t);$('cat').onclick=()=>{saveUndo();cat()};
-function duplicate(){if(!selected)return;saveUndo();const copy=selected.clone(true);copy.name=selected.name+' — копия';copy.position.x+=20;copy.traverse(o=>{if(o.isMesh)o.material=o.material.clone()});root.add(copy);select(copy);hideMenu()}
+$('name').onchange=e=>{if(selected&&selected.name!==e.target.value){saveUndo();selected.name=e.target.value;markSceneChanged();refresh()}};
+// The history and patterned copies share materials until the first edit.
+let colorTarget=null;
+$('color').oninput=e=>{
+ if(!selected)return;
+ if(colorTarget!==selected){
+  saveUndo();colorTarget=selected;
+  selected.traverse(o=>{
+   if(o.isMesh&&o.material)o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();
+  });
+ }
+ selected.traverse(o=>{
+  if(o.isMesh)for(const m of [].concat(o.material))m?.color?.set(e.target.value);
+ });
+ markProjectChanged();
+};
+for(const event of ['change','blur'])$('color').addEventListener(event,()=>{colorTarget=null});
+for(const t of ['cube','sphere','cylinder','cone'])$(t).onclick=()=>add(t);$('cat').onclick=()=>{saveUndo();cat()};
+function duplicate(){if(!selected)return;saveUndo();const copy=selected.clone(true);copy.name=selected.name+' — копия';copy.position.x+=20;copy.traverse(o=>{if(o.isMesh)o.material=o.material.clone()});root.add(copy);select(copy);markSceneChanged();hideMenu()}
 $('duplicate').onclick=duplicate;$('menuDuplicate').onclick=duplicate;$('menuDelete').onclick=removeSelected;
-$('menuClose').onclick=hideMenu;$('menuReset').onclick=()=>{if(!selected)return;saveUndo();selected.rotation.set(0,0,0);showMenu(parseFloat($('contextMenu').style.left),parseFloat($('contextMenu').style.top));refresh()};
-$('undo').onclick=()=>{if(!undoStack.length)return;const snapshot=undoStack.pop();root.clear();snapshot.forEach(o=>root.add(o));selected=null;hideMenu();if(typeof spacingSet!=='undefined')spacingSet.clear();refresh();if(typeof spacingUpdate==='function')spacingUpdate()};
-$('centerObject').onclick=()=>{if(!selected){alert('Сначала выберите объект');return}saveUndo();hideMenu();selected.position.x=0;selected.position.z=0;placeOnGround(selected);refresh();};$('resetView').onclick=()=>{camera.position.set(220,190,260);controls.target.set(0,60,0);controls.update()};
+$('menuClose').onclick=hideMenu;$('menuReset').onclick=()=>{if(!selected)return;saveUndo();selected.rotation.set(0,0,0);markSceneChanged();showMenu(parseFloat($('contextMenu').style.left),parseFloat($('contextMenu').style.top));refresh()};
+$('undo').onclick=()=>{if(!undoStack.length)return;const snapshot=undoStack.pop();root.clear();snapshot.forEach(o=>root.add(o));markSceneChanged();selected=null;hideMenu();if(typeof spacingSet!=='undefined')spacingSet.clear();refresh();if(typeof spacingUpdate==='function')spacingUpdate()};
+$('centerObject').onclick=()=>{if(!selected){alert('Сначала выберите объект');return}saveUndo();hideMenu();selected.position.x=0;selected.position.z=0;placeOnGround(selected);markSceneChanged();refresh();};$('resetView').onclick=()=>{camera.position.set(220,190,260);controls.target.set(0,60,0);controls.update()};
 canvas.addEventListener('contextmenu',e=>{e.preventDefault();setPointer(e);const hits=raycaster.intersectObjects(root.children,true);if(hits.length){let o=hits[0].object;while(o.parent&&o.parent!==root)o=o.parent;select(o);showDimensionsFromContext=true;showMenu(e.clientX,e.clientY)}else{showDimensionsFromContext=false;hideMenu()}});
 function removeSelected(){
  // Delete the complete multi-selection, not only the last clicked object.
@@ -1240,6 +1316,7 @@ function removeSelected(){
  if(!targets.length)return;
  saveUndo();hideMenu();
  for(const obj of targets)root.remove(obj);
+ markSceneChanged();
  // Undo snapshots may share geometries/materials: do not dispose here.
  selected=null;dragging=false;dragTarget=null;controls.enabled=true;canvas.style.cursor='auto';
  if(typeof spacingSet!=='undefined')spacingSet.clear();
@@ -1253,7 +1330,7 @@ function removeSelected(){
  if(typeof spacingUpdate==='function')spacingUpdate();
 }
 $('remove').onclick=removeSelected;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideMenu();return}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$('undo').click();return}if(e.key!=='Delete'&&e.key!=='Del')return;const active=document.activeElement;if(active&&(active.matches('input,textarea,select')||active.isContentEditable))return;e.preventDefault();removeSelected()});$('clear').onclick=()=>{saveUndo();hideMenu();root.clear();selected=null;if(typeof spacingSet!=='undefined')spacingSet.clear();refresh();if(typeof spacingUpdate==='function')spacingUpdate()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideMenu();return}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){if(e.target?.matches?.('input,textarea,select')||e.target?.isContentEditable)return;e.preventDefault();$('undo').click();return}if(e.key!=='Delete'&&e.key!=='Del')return;const active=document.activeElement;if(active&&(active.matches('input,textarea,select')||active.isContentEditable))return;e.preventDefault();removeSelected()});$('clear').onclick=()=>{saveUndo();hideMenu();root.clear();markSceneChanged();selected=null;if(typeof spacingSet!=='undefined')spacingSet.clear();refresh();if(typeof spacingUpdate==='function')spacingUpdate()};
 // Export 3D: four genuine mesh formats, with no slicer-project metadata.
 const exportButton=$('export');
 const exportChooser=document.createElement('div');
@@ -1284,7 +1361,7 @@ async function export3d(){
  clone.updateMatrixWorld(true);
  let data,mime;
  try{
-  if(fmt==='stl'){data=new STLExporter().parse(clone,{binary:true});mime='application/octet-stream'}
+  if(fmt==='stl'){data=binarySTL(clone);mime='application/octet-stream'}
   if(fmt==='obj'){data=new OBJExporter().parse(clone);mime='text/plain'}
   if(fmt==='ply'){data=await new Promise((resolve,reject)=>new PLYExporter().parse(clone,resolve,{binary:true,excludeAttributes:['normal','uv','color']}));mime='application/octet-stream'}
   if(fmt==='glb'){data=await new GLTFExporter().parseAsync(clone,{binary:true,onlyVisible:true});mime='model/gltf-binary'}
@@ -1367,7 +1444,7 @@ $('featureApply').onclick=()=>{
    entry.o.position[axis]+=desired-entry.center;
    cursor=desired+entry.size/2;
   }
-  refresh();checkBounds();updateEstimate();
+  refresh();markSceneChanged();updateEstimate();
   const lang=$('uiLanguage').value;
   $('smartResult').textContent=(lang==='ru'?'Готово. Промежуток: ':lang==='zh'?'完成。间距：':'Done. Equal gap: ')+gap.toFixed(2)+' mm';
  }catch(err){console.error(err);$('smartResult').textContent=err.message}
@@ -1402,7 +1479,7 @@ $('radialApply').onclick=()=>{
   copy.traverse(o=>{if(o.isMesh&&o.material)o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone()});
   root.add(copy);
  }
- refresh();checkBounds();updateEstimate();
+ refresh();markSceneChanged();updateEstimate();
  $('radialStatus').textContent=toolText('Pattern created. Objects remain separate.','Массив создан. Объекты остаются отдельными.','阵列已创建。对象保持独立。');
 };
 $('uiLanguage').addEventListener('change',()=>setTimeout(updateRadialLabels,0));
@@ -1512,7 +1589,7 @@ canvas.addEventListener('pointerdown',e=>{
  const plane=new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(0,1,0),obj.position);
  const initial=new THREE.Vector3();if(!raycaster.ray.intersectPlane(plane,initial))return;
  saveUndo();
- multiDrag={id:e.pointerId,plane,initial,positions:[...spacingSet].filter(o=>o.parent===root).map(o=>({o,position:o.position.clone()}))};
+ multiDrag={id:e.pointerId,plane,initial,dx:0,dz:0,positions:[...spacingSet].filter(o=>o.parent===root).map(o=>({o,position:o.position.clone()}))};
  controls.enabled=false;
  try{canvas.setPointerCapture(e.pointerId)}catch{}
 },true);
@@ -1521,14 +1598,17 @@ canvas.addEventListener('pointermove',e=>{
  e.preventDefault();e.stopImmediatePropagation();setPointer(e);
  const point=new THREE.Vector3();if(!raycaster.ray.intersectPlane(multiDrag.plane,point))return;
  const dx=snap(point.x-multiDrag.initial.x),dz=snap(point.z-multiDrag.initial.z);
+ if(dx===multiDrag.dx&&dz===multiDrag.dz)return;
+ multiDrag.dx=dx;multiDrag.dz=dz;
  for(const item of multiDrag.positions){item.o.position.x=item.position.x+dx;item.o.position.z=item.position.z+dz}
+ markSceneChanged();
  spacingUpdate();
 },true);
 function finishMultiDrag(e){
  if(!multiDrag||e.pointerId!==multiDrag.id)return;
  e.preventDefault();e.stopImmediatePropagation();multiDrag=null;controls.enabled=true;
  try{if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId)}catch{}
- refresh();checkBounds();updateEstimate();updateMultiSelectionVisuals();
+ refresh();updateEstimate();updateMultiSelectionVisuals();
 }
 canvas.addEventListener('pointerup',finishMultiDrag,true);
 canvas.addEventListener('pointercancel',finishMultiDrag,true);
@@ -1563,7 +1643,7 @@ for(const axis of ['x','y','z']){
   button.onclick=()=>{
    if(!selected)return;
    saveUndo();selected.rotation[axis]+=THREE.MathUtils.degToRad(deg);
-   refresh();checkBounds();updateEstimate();showMenu(parseFloat(menu.style.left)||20,parseFloat(menu.style.top)||20);
+   refresh();markSceneChanged();updateEstimate();showMenu(parseFloat(menu.style.left)||20,parseFloat(menu.style.top)||20);
    extra.open=true;
   };
   rotDiv.appendChild(button);
@@ -1578,9 +1658,9 @@ $('quickContextColor').addEventListener('input',e=>{
   if(Array.isArray(o.material)){o.material=o.material.map(m=>m.clone());o.material.forEach(m=>m.color?.copy(colour))}
   else{o.material=o.material.clone();o.material.color?.copy(colour)}
  });
- refresh();updateEstimate();
+ markProjectChanged();refresh();updateEstimate();
 });
-$('quickContextColor').addEventListener('change',()=>{if(selected)delete selected.userData.__quickColourUndo});
+$('quickContextColor').addEventListener('change',()=>{if(selected){delete selected.userData.__quickColourUndo;markProjectChanged()}});
 function updateContextTools(){
  $('extraContextHeading').textContent=toolText('Quick rotation & colour','Быстрый поворот и цвет','快速旋转与颜色');
  $('quickColorLabel').firstChild.nodeValue=toolText('Object colour ','Цвет объекта ','对象颜色 ');
@@ -1600,7 +1680,7 @@ const themePresets={
  purple:['#191427','#292039','#342847','#48395e','#f3eaff']
 };
 const appearanceIds=['themeChoice','accentChoice','defaultObjectColor','gridColor','boundsColor','showGrid','gridStep','showAxes','showBounds','wireframeMode'];
-const appearanceDefaults={themeChoice:'dark',accentChoice:'#66b8ff',defaultObjectColor:'#57b4ff',gridColor:null,boundsColor:null,showGrid:true,gridStep:"1",customGridSize:"3",showAxes:true,showBounds:true,wireframeMode:false};
+const appearanceDefaults={themeChoice:'light',accentChoice:'#66b8ff',defaultObjectColor:'#57b4ff',gridColor:null,boundsColor:null,showGrid:true,gridStep:"10",customGridSize:"3",showAxes:false,showBounds:false,wireframeMode:false};
 
 function updateSceneColorPickers(){
  const palette=sceneThemeColors[appearance.themeChoice]||sceneThemeColors.dark;
@@ -1627,7 +1707,11 @@ function applyAppearance(){
  if(typeof grid!=='undefined'){grid.visible=!!appearance.showGrid;rebuildGrid()}
  if(typeof boundary!=='undefined')boundary.visible=!!appearance.showBounds;
  scene.traverse(obj=>{if(obj.type==='AxesHelper')obj.visible=!!appearance.showAxes});
- root.traverse(obj=>{if(obj.isMesh&&obj.material)obj.material.wireframe=!!appearance.wireframeMode});
+ root.traverse(obj=>{
+  if(!obj.isMesh||!obj.material||obj.material.wireframe===!!appearance.wireframeMode)return;
+  obj.material.wireframe=!!appearance.wireframeMode;
+  markProjectChanged();
+ });
 }
 function saveAppearance(){
  try{localStorage.setItem('3dstudio.appearance.v1',JSON.stringify(appearance))}catch{}
@@ -1662,12 +1746,24 @@ applyAppearance();
 
 // Projects: persist complete editable THREE scene objects, including geometry, materials and metadata.
 const PROJECTS_KEY='3dstudio.projects.v1';
-let activeProjectId=null, lastSavedSnapshot='', projectSaveErrorShown=false;
-function getProjects(){
- try{const data=JSON.parse(localStorage.getItem(PROJECTS_KEY)||'[]');return Array.isArray(data)?data:[]}catch{return []}
+let activeProjectId=null, projectSaveErrorShown=false;
+function readProjectLibrary(){
+ const raw=localStorage.getItem(PROJECTS_KEY);
+ if(raw===null)return [];
+ const items=JSON.parse(raw);
+ if(!Array.isArray(items)||items.some(p=>!p||typeof p.id!=='string'))throw Error('Неверный формат библиотеки проектов');
+ return items;
 }
-function setProjects(items){localStorage.setItem(PROJECTS_KEY,JSON.stringify(items))}
+function getProjects(){
+ try{return readProjectLibrary()}catch(err){console.warn('Ошибка чтения библиотеки',err);return []}
+}
+function setProjects(items){
+ // A failed read must never authorize replacing an existing library with [].
+ readProjectLibrary();
+ localStorage.setItem(PROJECTS_KEY,JSON.stringify(items));
+}
 function projectPayload(group=root,name=activeProjectId?getProjects().find(p=>p.id===activeProjectId)?.name:'Проект'){
+ group.updateMatrixWorld(true);
  return {format:'3dstudio-project',version:1,name:name||'Проект',
  workshop:group===root?workshop?.serialize():undefined,scene:group.toJSON(),printer:{brand:document.getElementById('manufacturer')?.value,model:document.getElementById('printerModel')?.value,material:document.getElementById('filament')?.value},
  infill:document.getElementById('infillPercent')?.value,walls:document.getElementById('wallCount')?.value};
@@ -1682,28 +1778,36 @@ function captureProjectThumbnail(group=root){
   camera.position.copy(center).add(new THREE.Vector3(distance*.8,distance*.65,distance));
   controls.target.copy(center);camera.lookAt(center);camera.updateMatrixWorld();
   const foreign=group!==root, oldRootVisible=root.visible, oldGridVisible=grid.visible, oldBoundaryVisible=boundary.visible;
-  if(foreign){root.visible=false;scene.add(group)}
+  if(foreign){root.visible=false;overflowGroup.visible=false;scene.add(group)}
+  else updatePrintBounds();
   grid.visible=false;boundary.visible=false;
   renderer.render(scene,camera);
   const preview=document.createElement('canvas');preview.width=320;preview.height=190;
   const ctx=preview.getContext('2d');
   ctx.fillStyle='#e8edf4';ctx.fillRect(0,0,320,190);
   ctx.drawImage(renderer.domElement,0,0,renderer.domElement.width,renderer.domElement.height,0,0,320,190);
-  if(foreign){scene.remove(group);root.visible=oldRootVisible}
+  if(foreign){scene.remove(group);root.visible=oldRootVisible;overflowGroup.visible=true}
   grid.visible=oldGridVisible;boundary.visible=oldBoundaryVisible;
   camera.position.copy(oldPosition);controls.target.copy(oldTarget);controls.update();
   renderer.render(scene,camera);
   return preview.toDataURL('image/jpeg',.72);
  }catch(err){console.warn('Не удалось создать миниатюру',err);return null}
 }
-function saveActiveProject(silent=false,thumbnail=true){
+function saveActiveProject(silent=false,thumbnail=true,force=!silent){
  if(!activeProjectId)return false;
+ const refreshThumbnail=thumbnail&&(thumbnailDirty||force);
+ if(!projectDirty&&!refreshThumbnail&&!force)return true;
  try{
   const items=getProjects(),index=items.findIndex(p=>p.id===activeProjectId);
   if(index<0)return false;
-  const data=projectPayload(),serialized=JSON.stringify(data);
-  items[index]={...items[index],updated:new Date().toISOString(),data,thumbnail:thumbnail?(captureProjectThumbnail()||items[index].thumbnail):items[index].thumbnail};
-  setProjects(items);lastSavedSnapshot=serialized;projectSaveErrorShown=false;const status=document.getElementById('saveStatus');if(status)status.textContent='✓ Сохранено '+new Date().toLocaleTimeString('ru-RU');
+  const item=items[index];
+  const data=projectDirty||force?projectPayload(root,item.name):item.data;
+  items[index]={...item,updated:new Date().toISOString(),data,thumbnail:refreshThumbnail?captureProjectThumbnail():(thumbnailDirty?null:item.thumbnail)};
+  setProjects(items);
+  projectDirty=false;
+  if(refreshThumbnail)thumbnailDirty=false;
+  projectSaveErrorShown=false;
+  const status=document.getElementById('saveStatus');if(status)status.textContent='✓ Сохранено '+new Date().toLocaleTimeString('ru-RU');
   if(!silent)alert('Проект сохранён');
   return true;
  }catch(e){
@@ -1711,7 +1815,7 @@ function saveActiveProject(silent=false,thumbnail=true){
   return false;
  }
 }
-function showProjectHome(){workshop?.hide();if(activeProjectId)saveActiveProject(true);renderProjects();document.getElementById('projectHome').hidden=false;hideMenu()}
+function showProjectHome(){workshop?.hide();if(activeProjectId&&!saveActiveProject(true))return;renderProjects();document.getElementById('projectHome').hidden=false;hideMenu()}
 function hideProjectHome(){document.getElementById('projectHome').hidden=true}
 function populateMissingThumbnails(){
  const items=getProjects();
@@ -1743,7 +1847,7 @@ function renderProjects(){
   info.append(title,date);row.appendChild(info);
   function action(label,callback,cls=''){const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=callback;row.appendChild(b)}
   action('Открыть',()=>openProject(p.id));
-  action('Переименовать',()=>{const field=document.createElement('input');field.value=p.name;field.maxLength=80;info.replaceChild(field,title);field.focus();field.select();const commit=()=>{const name=field.value.trim();const all=getProjects(),found=all.find(x=>x.id===p.id);if(found&&name){found.name=name.slice(0,80);setProjects(all)}renderProjects()};field.addEventListener('keydown',e=>{if(e.key==='Enter')commit();if(e.key==='Escape')renderProjects()});field.addEventListener('blur',commit,{once:true})});
+  action('Переименовать',()=>{const field=document.createElement('input');field.value=p.name;field.maxLength=80;info.replaceChild(field,title);field.focus();field.select();const commit=()=>{const name=field.value.trim();const all=getProjects(),found=all.find(x=>x.id===p.id);if(found&&name){found.name=name.slice(0,80);if(found.data)found.data.name=found.name;setProjects(all)}renderProjects()};field.addEventListener('keydown',e=>{if(e.key==='Enter')commit();if(e.key==='Escape')renderProjects()});field.addEventListener('blur',commit,{once:true})});
   action('Удалить',()=>{
    // Подтверждение внутри приложения: системный confirm может блокироваться в превью.
    row.querySelectorAll('.confirm-delete').forEach(el=>el.remove());
@@ -1756,7 +1860,7 @@ function renderProjects(){
     try{
      const remaining=getProjects().filter(item=>item.id!==p.id);
      setProjects(remaining);
-     if(activeProjectId===p.id){activeProjectId=null;lastSavedSnapshot=''}
+     if(activeProjectId===p.id){activeProjectId=null;projectDirty=thumbnailDirty=false}
      renderProjects();
     }catch(err){question.textContent='Ошибка удаления: '+err.message}
    });
@@ -1769,12 +1873,12 @@ function renderProjects(){
 function resetProjectScene(){
  workshop?.reset();root.clear();selected=null;undoStack.length=0;seq=0;refresh();
 }
-function openProject(id){
- if(activeProjectId&&activeProjectId!==id&&!saveActiveProject(true))return;
+function openProject(id,parsed=null){
+ if(activeProjectId&&!saveActiveProject(true))return;
  const p=getProjects().find(item=>item.id===id);
  if(!p)return alert('Проект не найден');
  try{
-  const obj=new THREE.ObjectLoader().parse(p.data.scene);
+  const obj=parsed||new THREE.ObjectLoader().parse(p.data.scene);
   resetProjectScene();
   for(const child of [...obj.children])root.add(child);
   seq=root.children.length;
@@ -1789,8 +1893,8 @@ function openProject(id){
    if(model&&print.model){model.value=print.model;model.dispatchEvent(new Event('change'))}
    if(material&&print.material){material.value=print.material;material.dispatchEvent(new Event('change'))}
   }
-  refresh();checkBounds();updateEstimate();hideProjectHome();
-  lastSavedSnapshot=JSON.stringify(projectPayload());
+  refresh();boundsDirty=true;updateEstimate();hideProjectHome();
+  projectDirty=thumbnailDirty=false;
  }catch(e){console.error(e);alert('Не удалось открыть проект. Возможно, файл повреждён.')}
 }
 function newProject(){
@@ -1805,7 +1909,7 @@ function newProject(){
   setProjects(items);
  }catch(e){alert('Не удалось создать проект в локальном хранилище.');return}
  resetProjectScene();root.add(cube);seq=1;activeProjectId=id;
- select(cube);lastSavedSnapshot=JSON.stringify(projectPayload());hideProjectHome();
+ select(cube);boundsDirty=true;projectDirty=thumbnailDirty=false;hideProjectHome();
 }
 function downloadProject(){
  if(!activeProjectId)return alert('Сначала создайте или откройте проект');
@@ -1827,16 +1931,33 @@ document.getElementById('projectFile').onchange=async e=>{
  try{
   const data=JSON.parse(await file.text());
   if(data.format!=='3dstudio-project'||!data.scene?.object)throw Error('Неверный формат');
+  // Validate all mesh references before writing. ObjectLoader may silently
+  // substitute an empty geometry when a reference cannot be resolved.
+  const scene=data.scene,geometries=new Set((scene.geometries||[]).map(g=>g.uuid));
+  const materials=new Set((scene.materials||[]).map(m=>m.uuid));
+  function validate(node){
+   if(node.type==='Mesh'){
+    if(!node.geometry||!geometries.has(node.geometry))throw Error('Нет геометрии объекта');
+    const refs=[].concat(node.material);
+    if(!refs.length||refs.some(id=>!id||!materials.has(id)))throw Error('Нет материала объекта');
+   }
+   for(const child of node.children||[])validate(child);
+  }
+  if(!['Group','Scene','Object3D'].includes(scene.object.type))throw Error('Неверная сцена проекта');
+  validate(scene.object);
+  const parsed=new THREE.ObjectLoader().parse(scene);
+  parsed.traverse(o=>{
+   if(o.isMesh&&!o.geometry?.getAttribute('position'))throw Error('Ошибка геометрии объекта');
+  });
   const id='p-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
   const name=String(data.name||file.name).slice(0,80);
-  const items=getProjects();items.push({id,name,updated:new Date().toISOString(),data});setProjects(items);openProject(id);
+  const items=getProjects();items.push({id,name,updated:new Date().toISOString(),data});setProjects(items);openProject(id,parsed);
  }catch(err){alert('Не удалось импортировать проект: '+err.message)}
  e.target.value='';
 };
-// Save after editing pauses, without serializing geometry every animation frame.
+// Flush edits periodically. Keep the pending flag if writing to storage fails.
 setInterval(()=>{
- if(!activeProjectId||!document.getElementById('projectHome').hidden)return;
- try{const current=JSON.stringify(projectPayload());if(current!==lastSavedSnapshot)saveActiveProject(true,false)}catch{}
+ if(projectDirty&&activeProjectId&&document.getElementById('projectHome').hidden)saveActiveProject(true,false);
 },2000);
 window.addEventListener('beforeunload',()=>{if(activeProjectId)saveActiveProject(true,false)});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&activeProjectId)saveActiveProject(true,false)});
@@ -1869,7 +1990,7 @@ for(const axis of ['x','y','z']){
   const floor=bottomY(selected);
   selected.scale[axis]*=input.valueAsNumber/current;
   setBottomY(selected,floor);
-  checkBounds();updateEstimate();
+  markSceneChanged();updateEstimate();
  });
  input.addEventListener('change',()=>{if(selected)refresh()});
 }
@@ -2016,6 +2137,7 @@ function isHole(obj){return !!obj?.userData?.isHole}
 function setHole(obj,enabled){
  if(!obj?.isMesh)return false;
  obj.userData.isHole=enabled;
+ markProjectChanged();
  if(enabled){
   obj.userData.previousColor='#'+obj.material.color.getHexString();
   obj.material=obj.material.clone();
@@ -2046,7 +2168,7 @@ function subtractHoles(){
   target.userData.shape='booleanSolid';
   old.dispose();
   for(const cutter of cutters)root.remove(cutter);
-  select(target);refresh();checkBounds();updateEstimate();
+  select(target);refresh();markSceneChanged();updateEstimate();
   setStatus('Subtraction complete. Export STL to check the result in your slicer.');
  }catch(err){console.error(err);setStatus('Boolean error: '+err.message)}
 }
@@ -2132,7 +2254,7 @@ document.getElementById('sketchCreate').onclick=()=>{
  const mesh=new THREE.Mesh(geometry,material());
  mesh.name='Custom shape '+(++seq);
  mesh.userData.shape='customSketch';
- root.add(mesh);placeOnGround(mesh);select(mesh);
+ root.add(mesh);placeOnGround(mesh);select(mesh);markSceneChanged();
  sketchOverlay.style.display='none';
 };
 const sketchToolButton=document.createElement('button');
@@ -2181,7 +2303,7 @@ for(const axis of ['x','y','z']){
   if(!selected)return;
   const n=Number(input.value);if(!Number.isFinite(n))return;
   selected.position[axis]=n;
-  refresh();checkBounds();updateEstimate();
+  refresh();markSceneChanged();updateEstimate();
  });
  label.appendChild(input);moveFields.appendChild(label);moveInputs[axis]=input;
 }
@@ -2262,7 +2384,7 @@ function mirrorObject(copy){
   const floor=bottomY(obj);
   obj.position.y-=floor;
  }
- select(obj);hideMenu();refresh();checkBounds();updateEstimate();
+ select(obj);hideMenu();refresh();markSceneChanged();updateEstimate();
 }
 document.getElementById('mirrorCopy').addEventListener('click',()=>mirrorObject(true));
 document.getElementById('mirrorOriginal').addEventListener('click',()=>mirrorObject(false));
@@ -2350,7 +2472,7 @@ document.getElementById('roundCreate').onclick=()=>{
  const shape=new THREE.Shape(),x=-width/2,y=-depth/2,w=width,d=depth;
  shape.moveTo(x+r,y);shape.lineTo(x+w-r,y);shape.quadraticCurveTo(x+w,y,x+w,y+r);shape.lineTo(x+w,y+d-r);shape.quadraticCurveTo(x+w,y+d,x+w-r,y+d);shape.lineTo(x+r,y+d);shape.quadraticCurveTo(x,y+d,x,y+d-r);shape.lineTo(x,y+r);shape.quadraticCurveTo(x,y,x+r,y);
  const geo=new THREE.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false,curveSegments:10});geo.rotateX(-Math.PI/2);
- saveUndo();const obj=new THREE.Mesh(geo,material());obj.name='Rounded box '+(++seq);root.add(obj);placeOnGround(obj);select(obj);
+ saveUndo();const obj=new THREE.Mesh(geo,material());obj.name='Rounded box '+(++seq);root.add(obj);placeOnGround(obj);select(obj);markSceneChanged();
 };
 
 // FEATURE: check
@@ -2405,7 +2527,7 @@ $('uiLanguage').addEventListener('change',()=>setTimeout(translateArrangementHea
 translateArrangementHeading();
 
 
-window.addEventListener('studio-language-changed',()=>{checkBounds()});
+window.addEventListener('studio-language-changed',()=>{boundsDirty=true});
 
 
 
@@ -2523,7 +2645,7 @@ qtButton('qtBox',()=>{
    select(box);
    qtMsg('Created TWO independent objects: box and lid.');
  }
- refresh();checkBounds();updateEstimate();
+ refresh();markSceneChanged();updateEstimate();
 });
 function qtAddAttachedText(target,text,height,color){
  if(!target?.isMesh)throw Error('Select a mesh first.');
@@ -2549,7 +2671,7 @@ qtButton('qtAttach',()=>{
  const txt=qtAddAttachedText(selected,qt('qtText').value,qtNum('qtTextHeight'),qt('qtTextColor').value);
  txt.position.x+=qtNum('qtTextX');txt.position.z+=qtNum('qtTextZ');txt.userData.quickOffsetX=qtNum('qtTextX');txt.userData.quickOffsetZ=qtNum('qtTextZ');
  window.qtLastText=txt;
- refresh();checkBounds();updateEstimate();
+ refresh();markSceneChanged();updateEstimate();
  qtMsg('3D text is a child of the selected mesh and follows its transforms. STL union is not guaranteed.');
 });
 qtButton('qtMoveText',()=>{
@@ -2558,7 +2680,7 @@ qtButton('qtMoveText',()=>{
  const x=qtNum('qtTextX'),z=qtNum('qtTextZ');
  if(!Number.isFinite(x)||!Number.isFinite(z))return qtMsg('Enter valid X and Z offsets.');
  saveUndo();text.position.x+=x-(text.userData.quickOffsetX||0);text.position.z+=z-(text.userData.quickOffsetZ||0);
- text.userData.quickOffsetX=x;text.userData.quickOffsetZ=z;refresh();qtMsg('Text moved relative to its parent.');
+ text.userData.quickOffsetX=x;text.userData.quickOffsetZ=z;markSceneChanged();refresh();qtMsg('Text moved relative to its parent.');
 });
 qtButton('qtKeyCreate',()=>{
  const w=qtNum('qtKeyW'),d=qtNum('qtKeyD'),t=qtNum('qtKeyT'),hole=qtNum('qtKeyHole');
@@ -2602,7 +2724,7 @@ qtButton('qtKeyCreate',()=>{
  const bound=new THREE.Box3().setFromObject(text).getSize(new THREE.Vector3());
  const maxWidth=w-d*.8;
  if(bound.x>maxWidth&&bound.x>0){const factor=maxWidth/bound.x;text.scale.x*=factor;text.scale.z*=factor;if(outlineMesh){outlineMesh.scale.x*=factor;outlineMesh.scale.z*=factor}}
- select(key);refresh();checkBounds();updateEstimate();
+ select(key);refresh();markSceneChanged();updateEstimate();
  qtMsg('Rounded keychain and raised text created. Outline is an approximate raster offset. For multicolor printing use separate parts; STL does not preserve color.');
 });
 qtButton('qtDuplicate',()=>{
@@ -2614,14 +2736,14 @@ qtButton('qtDuplicate',()=>{
  for(let i=1;i<=n;i++){
   const copy=obj.clone(true);copy.name=obj.name+' copy '+i;copy.position[axis]+=i*(width+gap);root.add(copy);
  }
- refresh();checkBounds();updateEstimate();qtMsg('Created '+n+' independent copies.');
+ refresh();markSceneChanged();updateEstimate();qtMsg('Created '+n+' independent copies.');
 });
 qtButton('qtResize',()=>{
  if(!selected?.isMesh)return qtMsg('Select a mesh first.');
  const scale=qtNum('qtScale')/100;
  if(!(scale>.01&&scale<=10))return qtMsg('Scale must be between 2% and 1000%.');
  saveUndo();selected.scale.multiplyScalar(scale);placeOnGround(selected);
- refresh();checkBounds();updateEstimate();qtMsg('Resized proportionally.');
+ refresh();markSceneChanged();updateEstimate();qtMsg('Resized proportionally.');
 });
 // Use exactly the same geometry, shell, infill and filament settings as the
 // existing print-time estimator, with material density for approximate grams.
@@ -2678,21 +2800,131 @@ smartPanel.innerHTML=`<h3 data-search-i18n>✨ Smart Templates</h3>
 <button type="button" data-sc-template="car">🚗 Simple Car</button>
 <button type="button" data-sc-template="phone">📱 Phone Stand</button>
 <button type="button" data-sc-template="desk">✏ Desk Organizer</button>
+<button type="button" data-sc-template="cable">Держатель кабеля / Cable holder</button>
 </div><small id="scTemplateInfo">Встроенная библиотека. Без внешнего ИИ и поиска в интернете.</small>
+<div id="scBatteryParams">
 <label>Количество батареек / Battery count<input id="scCount" type="number" value="6" min="1" max="24" step="1"></label>
 <label>Батарейки в одном ряду / Columns<input id="scCols" type="number" value="2" min="1" max="6" step="1"></label>
 <label>Толщина стенок / Wall (mm)<input id="scWall" type="number" value="2" min="1.2" max="4" step=".1"></label>
 <label>Зазор / Clearance (mm)<input id="scGap" type="number" value=".5" min=".2" max="1.5" step=".1"></label>
 <label>Высота / Height (mm)<input id="scHeight" type="number" value="20" min="5" max="40"></label>
+</div>
+<div id="scCableParams" hidden>
+<details id="scCableFromText">
+<summary>Создать по описанию · Qwen</summary>
+<label>Описание держателя<textarea id="scCableDescription" rows="2" maxlength="280" placeholder="Например: 3 паза под кабель 6 мм, зазор 0,4 мм"></textarea></label>
+<button id="scCableSuggest" type="button">Заполнить параметры</button>
+<p id="scCableSuggestion" role="status"></p>
+</details>
+<label>Диаметр кабеля, мм / Cable diameter, mm<input id="scCableDiameter" type="number" value="6" min="2" max="20" step=".1" required></label>
+<label>Количество пазов / Groove count<input id="scCableCount" type="number" value="3" min="1" max="8" step="1" required></label>
+<label>Зазор на сторону, мм / Clearance per side, mm<input id="scCableClearance" type="number" value=".4" min="0" max="2" step=".1" required></label>
+<canvas id="scCablePreview" width="480" height="180" style="width:100%;height:auto" role="img" aria-label="Поперечный профиль держателя / Holder cross-section"></canvas>
+</div>
 <label>Название / Name<input id="scName" value="Коробка для 6 батареек AA"></label>
 <p id="scDims"></p><button id="scCreate">Создать / Create</button>
-<button id="scExport" disabled>Скачать STL органайзера</button>
+<button id="scExport" disabled>Скачать STL шаблона / Download template STL</button>
 <small id="scValidation"></small><h4>My Creations — Мои модели</h4><div id="scLibrary"></div>
-<small>Открытый лоток без крышки и контактов. STL необходимо проверить в слайсере.</small></details>`;
+<small>Проверь STL в слайсере / Check the STL in a slicer.</small></details>`;
 const basicShapes=document.getElementById('shapeButtons')||document.getElementById('shapeMenu')||document.getElementById('objects');
 document.querySelector('main > aside:last-of-type').appendChild(smartPanel);
 const sc=id=>document.getElementById(id),SC_KEY='3dstudio.smartcreation.aa6.v1';
 let scLast=null;let scTemplate='aa6';
+const scCableInputs=['scCableDiameter','scCableCount','scCableClearance'];
+let scCableRevision=0;
+function scClearCableSuggestion(){
+ scCableRevision++;
+ sc('scCableSuggestion').textContent='';
+}
+async function scSuggestCable(){
+ const description=sc('scCableDescription').value.trim(),status=sc('scCableSuggestion');
+ if(!description){status.textContent='Опишите держатель, указав диаметр кабеля и число пазов.';return}
+ if(!window.studio?.describeCable){status.textContent='Qwen доступен в Windows-приложении. Здесь можно заполнить параметры вручную.';return}
+ const revision=scCableRevision,project=activeProjectId,button=sc('scCableSuggest');
+ const messages={
+  unavailable:'Запустите локальный Ollama на 127.0.0.1:11434 и повторите запрос. Параметры также можно задать вручную.',
+  model:'В Ollama не найдена модель. Загрузите её командой ollama pull qwen3:4b-instruct.',
+  timeout:'Ollama не успел ответить. Повторите запрос или заполните поля вручную.',
+  service:'Ollama не смог обработать запрос. Проверьте запуск модели или заполните поля вручную.',
+  output:'Qwen вернул неподходящие параметры. Уточните описание или заполните поля вручную.',
+  description:'Введите описание длиной до 280 символов.',
+  busy:'Ollama обрабатывает предыдущий запрос. Повторите чуть позже.',
+  diameter:'Уточните диаметр кабеля в миллиметрах, сохранив число пазов в описании.',
+  count:'Уточните количество пазов, сохранив диаметр кабеля в описании.',
+  both:'Укажите диаметр кабеля в миллиметрах и количество пазов.',
+  clearance:'Уточните зазор на сторону в миллиметрах, сохранив диаметр и число пазов в описании.',
+  unsupported:'Для этого шаблона доступны диаметр 2–20 мм, 1–8 пазов и зазор 0–2 мм на сторону.'
+ };
+ const isCurrent=()=>revision===scCableRevision&&project===activeProjectId&&sc('projectHome').hidden;
+ button.disabled=true;
+ status.textContent='Локальный Qwen читает описание…';
+ try{
+  const result=await window.studio.describeCable(description);
+  if(!isCurrent())return;
+  if(result.error||result.clarification){
+   status.textContent=messages[result.error||result.clarification]||messages.output;
+   return;
+  }
+  const {diameter,count,clearance}=scCableConfig(result.diameter,result.count,result.clearance);
+  [diameter,count,clearance].forEach((value,i)=>sc(scCableInputs[i]).value=value);
+  scDims();
+  status.textContent='Проверьте параметры и предпросмотр, затем нажмите «Создать».';
+ }catch{
+  if(isCurrent())status.textContent=messages.output;
+ }finally{
+  if(!isCurrent()&&revision===scCableRevision)status.textContent='';
+  button.disabled=false;
+ }
+}
+sc('scCableSuggest').onclick=scSuggestCable;
+for(const id of ['scCableDescription',...scCableInputs])sc(id).addEventListener('input',scClearCableSuggestion);
+function scCableConfig(diameter,count,clearance){
+ if(!(diameter>=2&&diameter<=20&&Number.isInteger(count)&&count>=1&&count<=8&&clearance>=0&&clearance<=2)){
+  throw Error('Диаметр 2–20 мм, 1–8 пазов, зазор 0–2 мм / Diameter 2–20 mm, 1–8 grooves, clearance 0–2 mm');
+ }
+ const radius=diameter/2+clearance, web=3;
+ return {diameter,count,clearance,radius,web,width:count*2*radius+(count+1)*web,depth:18,height:3+radius};
+}
+function scCableProfile(c){
+ const left=-c.width/2,right=c.width/2;
+ const points=[new THREE.Vector2(left,0),new THREE.Vector2(left,c.height)];
+ for(let groove=0;groove<c.count;groove++){
+  const center=left+c.web+c.radius+groove*(2*c.radius+c.web);
+  points.push(new THREE.Vector2(center-c.radius,c.height));
+  for(let i=1;i<32;i++){
+   const angle=Math.PI*i/32;
+   points.push(new THREE.Vector2(center-c.radius*Math.cos(angle),c.height-c.radius*Math.sin(angle)));
+  }
+  points.push(new THREE.Vector2(center+c.radius,c.height));
+ }
+ points.push(new THREE.Vector2(right,c.height),new THREE.Vector2(right,0));
+ return points;
+}
+function scCableGeometry(c){
+ const profile=new THREE.Shape(scCableProfile(c));
+ profile.closePath();
+ const extrusion=new THREE.ExtrudeGeometry(profile,{depth:c.depth,bevelEnabled:false});
+ const geometry=new THREE.BufferGeometry().copy(extrusion);
+ geometry.translate(0,0,-c.depth/2);
+ extrusion.dispose();
+ return geometry;
+}
+function scDrawCableProfile(config){
+ const canvas=sc('scCablePreview'),ctx=canvas.getContext('2d');
+ const {width,height}=canvas;
+ ctx.fillStyle='#182a3b';
+ ctx.fillRect(0,0,width,height);
+ if(!config)return;
+ const scale=Math.min((width-32)/config.width,(height-32)/config.height);
+ const profile=scCableProfile(config);
+ ctx.beginPath();
+ profile.forEach(({x,y},i)=>ctx[i===0?'moveTo':'lineTo'](
+  width/2+x*scale,(height+config.height*scale)/2-y*scale
+ ));
+ ctx.closePath();
+ ctx.fillStyle='#59b6e8';ctx.fill();
+ ctx.strokeStyle='#c1e6ff';ctx.lineWidth=2;ctx.stroke();
+}
 function scConfig(){
  const count=Number(sc('scCount').value),cols=Number(sc('scCols').value);
  if(!Number.isInteger(count)||count<1||count>24||!Number.isInteger(cols)||cols<1||cols>6||cols>count)throw Error('Количество: 1–24; в ряду: 1–6, не больше количества');
@@ -2756,16 +2988,21 @@ const scCatalog={
  aa6:{ru:'Органайзер для батареек AA',en:'AA battery organizer',zh:'AA 电池收纳盒',hint:'1–24 отделения; настраиваемые стенки и зазор'},
  car:{ru:'Простая машинка',en:'Simple toy car',zh:'简易小车',hint:'Корпус и 4 отдельных колеса; декоративная модель'},
  phone:{ru:'Подставка для телефона',en:'Phone stand',zh:'手机支架',hint:'Основание, наклонная опора и упор; пробный макет'},
- desk:{ru:'Настольный органайзер',en:'Desk organizer',zh:'桌面收纳盒',hint:'Три открытых отделения; прямоугольные стенки'}
+ desk:{ru:'Настольный органайзер',en:'Desk organizer',zh:'桌面收纳盒',hint:'Три открытых отделения; прямоугольные стенки'},
+ cable:{ru:'Держатель кабеля',en:'Cable holder',zh:'线缆支架',hint:'Открытые пазы на плоском основании / Open grooves on a flat base'}
 };
 function scLanguage(){return document.getElementById('uiLanguage')?.value||'ru'}
 function scTemplateName(id){const x=scCatalog[id];return x?.[scLanguage()]||x?.ru||id}
 function scChoose(id){
  if(!scCatalog[id])return;
+ scClearCableSuggestion();
  scTemplate=id;sc('scName').value=scTemplateName(id);sc('scPrompt').value=scTemplateName(id);
  sc('scStatus').textContent='✓ '+scTemplateName(id)+' — '+scCatalog[id].hint;
  sc('scCreate').disabled=false;
  sc('scTemplateInfo').textContent=scCatalog[id].hint+' (экспериментальный шаблон)';
+ sc('scCableParams').hidden=id!=='cable';
+ sc('scBatteryParams').hidden=id==='cable';
+ scDims();
 }
 function scRecognize(){
  const q=sc('scPrompt').value.toLowerCase();
@@ -2775,10 +3012,11 @@ function scRecognize(){
    const number=q.match(/\b([1-9]|1[0-9]|2[0-4])\b/);
    if(number){sc('scCount').value=number[1];sc('scCols').value=Math.min(2,Number(number[1]));}
  }
+ else if(/(кабел|провод|\bcables?\b|\bcords?\b|线缆|电缆)/.test(q))id='cable';
  else if(/(машин|автомоб|car|vehicle|машинк|小车|汽车)/.test(q))id='car';
  else if(/(телефон|phone|smartphone|手机)/.test(q))id='phone';
  else if(/(карандаш|ручк|органайзер|desk|pencil|pen|桌面|铅笔)/.test(q))id='desk';
- if(!id){sc('scStatus').textContent='Шаблон не найден. Попробуй: машинка, батарейки AA, подставка для телефона, органайзер.';sc('scCreate').disabled=true;return false}
+ if(!id){sc('scStatus').textContent='Шаблон не найден. Попробуй: машинка, батарейки AA, подставка для телефона, органайзер, держатель кабеля.';sc('scCreate').disabled=true;return false}
  scChoose(id);return true;
 }
 function scBox(group,w,h,d,x,y,z,color=0x59b6e8){
@@ -2813,22 +3051,30 @@ function scCreate(config=null,name=null,save=true,forcedId=null){
  try{
   if(!config&&!forcedId&&!scRecognize())return;
   const id=forcedId||scTemplate;
-  let c=config||scConfig(),model;
-  saveUndo();
-  if(id==='aa6'){
-   const geometry=scGeometry(c),v=scCheck(geometry,c);
+  let c=config;
+  if(id==='cable'){
+   const values=config?[config.diameter,config.count,config.clearance]:scCableInputs.map(id=>sc(id).valueAsNumber);
+   c=scCableConfig(...values);
+  }else{
+   c ||= scConfig();
+  }
+  let model;
+  if(id==='aa6'||id==='cable'){
+   const geometry=id==='cable'?scCableGeometry(c):scGeometry(c),v=scCheck(geometry,c);
    sc('scValidation').textContent=`Сетка: ${v.triangles} треугольников; проблемных рёбер: ${v.bad}; объём: ${v.volume.toFixed(1)} мм³.`;
    if(!v.valid){geometry.dispose();throw Error('Проверка сетки не пройдена')}
+   saveUndo();
    model=qtNewMesh(geometry,name||sc('scName').value.trim()||scTemplateName(id),0x59b6e8);
    model.userData.smartCreation={template:id,config:c};
    scLast=model;sc('scExport').disabled=false;
   }else{
+   saveUndo();
    model=scModel(id,c,name||sc('scName').value.trim()||scTemplateName(id));
    scLast=null;sc('scExport').disabled=true;
    sc('scValidation').textContent='Прототип из отдельных деталей. Геометрия не объединена; STL для печати не проверен.';
   }
   select(model.isMesh?model:(model.children[0]||null));
-  refresh();checkBounds();updateEstimate();
+  refresh();markSceneChanged();updateEstimate();
   if(save){
    const arr=scEntries();arr.unshift({name:model.name,config:c,template:id});
    try{localStorage.setItem(SC_KEY,JSON.stringify(arr.slice(0,50)))}catch{}
@@ -2838,7 +3084,7 @@ function scCreate(config=null,name=null,save=true,forcedId=null){
 }
 sc('scRecognize').onclick=scRecognize;
 sc('scChoices').querySelectorAll('[data-sc-template]').forEach(b=>b.addEventListener('click',()=>scChoose(b.dataset.scTemplate)));
-sc('scCreate').onclick=()=>scCreate();
+sc('scCreate').onclick=()=>scCreate(null,null,true,scTemplate==='cable'?scTemplate:null);
 // Search on external model websites. No scraping, downloads or AI calls.
 const scExternalSearch={
  scSearchPrintables:q=>'https://www.printables.com/search/models?q='+encodeURIComponent(q),
@@ -2857,12 +3103,22 @@ sc('scExport').onclick=()=>{
  if(!scLast||!scLast.parent){sc('scStatus').textContent='Сначала создай модель';return}
  const check=scCheck(scLast.geometry,scLast.userData.smartCreation.config);
  if(!check.valid){sc('scStatus').textContent='Ошибка проверки сетки';return}
- const blob=new Blob([new STLExporter().parse(scLast,{binary:true})],{type:'application/octet-stream'});
- const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='AA-6-organizer.stl';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
+ const blob=new Blob([binarySTL(scLast)],{type:'application/octet-stream'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=scLast.userData.smartCreation.template==='cable'?'cable-holder.stl':'AA-6-organizer.stl';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
 };
-function scDims(){try{const c=scConfig();sc('scDims').textContent=`${c.width.toFixed(1)} × ${c.depth.toFixed(1)} × ${c.height.toFixed(1)} mm`}catch{sc('scDims').textContent='Неверные параметры'}}
-for(const id of ['scCount','scCols','scWall','scGap','scHeight'])sc(id).addEventListener('input',scDims);
-scDims();scRecognize();scRender();
+function scDims(){
+ try{
+  const c=scTemplate==='cable'?scCableConfig(...scCableInputs.map(id=>sc(id).valueAsNumber)):scConfig();
+  const precision=scTemplate==='cable'?2:1;
+  sc('scDims').textContent=[c.width,c.depth,c.height].map(n=>n.toFixed(precision)).join(' × ')+' mm';
+  if(scTemplate==='cable')scDrawCableProfile(c);
+ }catch{
+  sc('scDims').textContent='Неверные параметры / Invalid dimensions';
+  if(scTemplate==='cable')scDrawCableProfile(null);
+ }
+}
+for(const id of ['scCount','scCols','scWall','scGap','scHeight',...scCableInputs])sc(id).addEventListener('input',scDims);
+scRecognize();scRender();
 
 
 // Query Search 4.1. Network results and offline templates are never silently mixed.
@@ -2932,7 +3188,7 @@ async function onlineImport(model,button){
   object.position.x-=center.x;object.position.z-=center.z;object.position.y-=bbox.min.y;
   object.name=(model.name||model.id).slice(0,90);object.userData.sourceURL='https://polyhaven.com/a/'+model.id;
   object.userData.license='CC0';object.userData.source='Poly Haven';object.userData.importScale='Longest dimension set to 100 mm (units unknown)';
-  saveUndo();root.add(object);select(object);refresh();checkBounds();updateEstimate();
+  saveUndo();root.add(object);select(object);refresh();markSceneChanged();updateEstimate();
   onlineSetStatus(onlineL('Модель добавлена. Максимальный размер установлен на 100 мм, исходные единицы неизвестны. Проверьте в слайсере.','Model added. Longest dimension set to 100 mm because source units are unknown. Verify in slicer.','模型已添加。由于单位未知，最长尺寸设置为100毫米。请在切片软件中检查。'));
  }catch(e){console.error('Online model import failed',e);onlineSetStatus(onlineL('Не удалось импортировать: ','Could not import: ','导入失败：')+e.message)}
  finally{button.disabled=false;button.textContent=old}
@@ -2976,7 +3232,7 @@ function v5addObject(object,model){
  flat.name=model.title;flat.userData.sourceURL=model.url;flat.userData.source=model.provider;
  flat.userData.author=model.author;flat.userData.license=model.license;
  flat.userData.importScale='Longest dimension normalized to 100mm: source units unknown';
- saveUndo();root.add(flat);select(flat);refresh();checkBounds();updateEstimate();
+ saveUndo();root.add(flat);select(flat);refresh();markSceneChanged();updateEstimate();
 }
 // 5.4.1: multipart STL import. Each selected STL becomes an independent root object.
 // STL files from one Thingiverse thing share one coordinate system. No per-part normalization.
@@ -3026,7 +3282,7 @@ async function v541ImportParts(model){
  const offset=new THREE.Vector3(-centre.x,-bounds.min.y,-centre.z);
  saveUndo();
  for(const mesh of imported){mesh.position.copy(offset);root.add(mesh)}
- select(imported[0]);refresh();checkBounds();updateEstimate();
+ select(imported[0]);refresh();markSceneChanged();updateEstimate();
  v5status('Imported '+imported.length+' separate STL objects. Shared scale and relative positions preserved; verify source units and printability.');
 }
 async function v5import(model,button){
@@ -3097,11 +3353,42 @@ v5('v5more').onclick=()=>v5search(true);
 v5('v5q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();v5search(false)}});
 
 
+initObjectGenerator({
+ currentProject:()=>activeProjectId,
+ addToScene(group){
+  const bounds=new THREE.Box3().setFromObject(group);
+  const occupied=new THREE.Box3().setFromObject(root);
+  const offset=new THREE.Vector3(0,-bounds.min.y,0);
+  bounds.translate(offset);
+  if(bounds.intersectsBox(occupied)){
+   const shifts=[[occupied.max.x-bounds.min.x+4,0],[occupied.min.x-bounds.max.x-4,0],
+    [0,occupied.max.z-bounds.min.z+4],[0,occupied.min.z-bounds.max.z-4]];
+   for(const [x,z] of shifts){
+    if(bounds.min.x+x>=-printerProfile.width/2&&bounds.max.x+x<=printerProfile.width/2&&
+       bounds.min.z+z>=-printerProfile.depth/2&&bounds.max.z+z<=printerProfile.depth/2){
+     offset.x=x;offset.z=z;break;
+    }
+   }
+  }
+  saveUndo();
+  const parts=[...group.children];
+  for(const part of parts){part.position.add(offset);root.add(part);}
+  select(parts[0]);
+  markSceneChanged();
+  updateEstimate();
+ }
+});
+
 workshop=initWorkshop({
  root,scene,camera,canvas,controls,material,select,saveUndo,refresh,ground:placeOnGround,
- selected:()=>selected,changed:()=>{checkBounds();updateEstimate();},
+ selected:()=>selected,markSceneChanged,markProjectChanged,changed:()=>{markSceneChanged();updateEstimate();},
  projects:getProjects,setProjects,currentId:()=>activeProjectId,open:openProject,save:()=>saveActiveProject(true)
 });
+
+import {createBridge} from './workshop/studio-release-bridge.js';
+import {installModes} from './workshop/studio-modes.js';
+const modeBridge=createBridge({THREE,root,scene,renderer,canvas,camera,controls,grid,getSelected:()=>selected,select,add,saveUndo,refresh,markSceneChanged,updateEstimate,dimensions,bottomY,setBottomY,undoStack,projectId:()=>activeProjectId});
+installModes(modeBridge,{controls,resize,printer:()=>printerProfile,title:()=>getProjects().find(p=>p.id===activeProjectId)?.name});
 </script><script>(()=>{
 "use strict";
 const translations={"Язык": ["Language", "语言"], "Ваши проекты — создавайте, сохраняйте и возвращайтесь к работе.": ["Your projects — create, save and continue working.", "您的项目——创建、保存并继续工作。"], "＋ Новый проект": ["＋ New project", "＋ 新建项目"], "⬆ Открыть файл проекта": ["⬆ Import project file", "⬆ 导入项目文件"], "Сохранённые проекты": ["Saved projects", "已保存的项目"], "Название проекта": ["Project name", "项目名称"], "Новый проект": ["New project", "新项目"], "⌂ Проекты": ["⌂ Projects", "⌂ 项目"], "💾 Сохранить": ["💾 Save", "💾 保存"], "⬇ Файл проекта": ["⬇ Project file", "⬇ 项目文件"], "+ Куб": ["+ Cube", "+ 立方体"], "+ Сфера": ["+ Sphere", "+ 球体"], "+ Цилиндр": ["+ Cylinder", "+ 圆柱体"], "+ Конус": ["+ Cone", "+ 圆锥体"], "🐈 Кошка": ["🐈 Cat", "🐈 猫"], "⧉ Дублировать": ["⧉ Duplicate", "⧉ 复制"], "↶ Отменить": ["↶ Undo", "↶ 撤销"], "◎ Центрировать объект": ["◎ Centre object", "◎ 居中对象"], "⌖ Вид": ["⌖ View", "⌖ 视图"], "⬇ Экспорт STL": ["⬇ Export STL", "⬇ 导出 STL"], "Объекты": ["Objects", "对象"], "⏱ Оценка времени печати": ["⏱ Estimated print time", "⏱ 预计打印时间"], "Все объекты на платформе": ["All objects on the bed", "平台上的所有对象"], "Заполнение крест-накрест, %": ["Grid infill, %", "网格填充率 %"], "Количество стенок (периметров)": ["Wall count (perimeters)", "壁层数"], "Удалить выбранный": ["Delete selected", "删除选中项"], "Очистить сцену": ["Clear scene", "清空场景"], "🎨 Оформление и удобство": ["🎨 Appearance & usability", "🎨 外观与使用"], "Тема интерфейса": ["Interface theme", "界面主题"], "Тёмная": ["Dark", "深色"], "Светлая": ["Light", "浅色"], "Океан": ["Ocean", "海洋"], "Лес": ["Forest", "森林"], "Фиолетовая": ["Purple", "紫色"], "Акцентный цвет": ["Accent colour", "强调色"], "Цвет новых фигур": ["New shape colour", "新图形颜色"], "Цвет сетки": ["Grid colour", "网格颜色"], "Цвет границы печати": ["Print boundary colour", "打印边界颜色"], "Показывать сетку": ["Show grid", "显示网格"], "Размер клетки сетки": ["Grid cell size", "网格单元大小"], "1 мм — точная": ["1 mm — fine", "1 毫米 — 精细"], "20 мм — крупная": ["20 mm — coarse", "20 毫米 — 粗略"], "Свой размер…": ["Custom size…", "自定义大小…"], "Показывать оси XYZ": ["Show XYZ axes", "显示 XYZ 轴"], "Показывать границы печати": ["Show print boundaries", "显示打印边界"], "Показывать каркас фигур": ["Show wireframe", "显示线框"], "↶ Сбросить оформление": ["↶ Reset appearance", "↶ 重置外观"], "Параметры объекта": ["Object properties", "对象属性"], "Название": ["Name", "名称"], "Положение объекта (мм)": ["Object position (mm)", "对象位置（毫米）"], "Перемещение по сетке (1 нажатие = 1 мм)": ["Grid movement (1 click = 1 mm)", "网格移动（每次点击 1 毫米）"], "Габариты XYZ (мм)": ["Dimensions XYZ (mm)", "尺寸 XYZ（毫米）"], "Поворот XYZ (°)": ["Rotation XYZ (°)", "旋转 XYZ（度）"], "Цвет": ["Colour", "颜色"], "Закрыть": ["Close", "关闭"], "Сброс поворота": ["Reset rotation", "重置旋转"], "🗑 Удалить": ["🗑 Delete", "🗑 删除"], "⧉ Копия": ["⧉ Copy", "⧉ 复制"], "Открыть": ["Open", "打开"], "Переименовать": ["Rename", "重命名"], "Удалить": ["Delete", "删除"], "Да, удалить": ["Yes, delete", "确认删除"], "Отмена": ["Cancel", "取消"], "Нет объектов": ["No objects", "没有对象"], "Автосохранение включено": ["Autosave enabled", "已启用自动保存"], "Куб": ["Cube", "立方体"], "Сфера": ["Sphere", "球体"], "Цилиндр": ["Cylinder", "圆柱体"], "Конус": ["Cone", "圆锥体"], "Пирамида": ["Pyramid", "金字塔"], "Крыша": ["Roof", "屋顶"], "Клин": ["Wedge", "楔形"], "Полусфера": ["Hemisphere", "半球"], "Тор": ["Torus", "圆环"], "Гранёный тор": ["Faceted torus", "多面圆环"], "Ромб": ["Diamond", "菱形"], "Суженный цилиндр": ["Tapered cylinder", "锥形圆柱"], "Текст": ["Text", "文字"], "Создать фигуру": ["Create shape", "创建形状"], "＋ Создать фигуру": ["＋ Create shape", "＋ 创建形状"], "Настройки интерфейса": ["Interface settings", "界面设置"], "⚙ Настройки интерфейса": ["⚙ Interface settings", "⚙ 界面设置"]};
@@ -3143,7 +3430,7 @@ function translate(original){
  const parts=[
   ['Область печати:','Build volume:','打印区域：'],
   ['Платформа:','Build plate:','打印平台：'],
-  ['Шаг сетки:','Grid step:','网格步长：'],
+  ['Шаг сетки:','Grid step:','网格步长：'],['Шаг перемещения:','Move step:','移动步长：'],
   ['высота:','height:','高度：'],
   ['При выходе за границы появится предупреждение.','A warning appears when an object exceeds the build volume.','超出打印范围时会显示警告。'],
   ['PETG на 5M: калибровка по 5 моделям.','PETG on 5M: calibrated against 5 models.','5M PETG：已根据五个模型校准。'],

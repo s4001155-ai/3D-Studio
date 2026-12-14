@@ -8,6 +8,7 @@ on:
       - app/**
       - scripts/**
       - main.cjs
+      - generated-plan.cjs
       - preload.cjs
       - copy-vendor.cjs
       - package*.json
@@ -54,6 +55,15 @@ jobs:
       - name: Verify workshop geometry
         run: node scripts/test-workshop-geometry.mjs
 
+      - name: Verify generated object plans and placement
+        run: node scripts/test-generated-plan.cjs
+
+      - name: Verify generated geometry
+        run: node scripts/test-generated-geometry.mjs
+
+      - name: Verify mirrored STL meshes
+        run: node scripts/test-mirrored-stl.mjs
+
       - name: Build Windows installer
         run: npm run dist:win
 
@@ -75,6 +85,9 @@ jobs:
 
       - name: Check installed offline editor across two launches
         run: node scripts/test-desktop.cjs
+
+      - name: Check both editor modes in the installed app
+        run: node scripts/test-modes.cjs
 
       - name: Verify packaged gateway exists
         shell: pwsh
@@ -108,33 +121,33 @@ jobs:
         id: version
         run: echo "value=$(jq -r .version package.json)" >> "$GITHUB_OUTPUT"
       - name: Download tested Windows installer
-        if: steps.version.outputs.value == '5.5.0'
+        if: steps.version.outputs.value == '5.6.0'
         uses: actions/download-artifact@v4
         with:
-          name: 3D-Studio-Windows-5.5.0
+          name: 3D-Studio-Windows-5.6.0
           path: installer
       - name: Publish latest stable release
         id: publish
-        if: steps.version.outputs.value == '5.5.0'
+        if: steps.version.outputs.value == '5.6.0'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag=v5.5.0
+          tag=v5.6.0
           if gh release view "$tag" > /dev/null 2>&1; then exit 0; fi
-          asset=3D-Studio-Setup-5.5.0-Windows-x64.exe
+          asset=3D-Studio-Setup-5.6.0-Windows-x64.exe
           shopt -s nullglob
           files=(installer/*.exe)
           test "${#files[@]}" -eq 1
           mv "${files[0]}" "$asset"
           sha256sum "$asset" > "$asset.sha256"
-          gh release create "$tag" "$asset" "$asset.sha256" --latest --target "$GITHUB_SHA" --title "3D Studio 5.5.0" --notes-file docs/release-5.5.0.md
+          gh release create "$tag" "$asset" "$asset.sha256" docs/Volna.3dstudio --latest --target "$GITHUB_SHA" --title "3D Studio 5.6.0 — два режима редактора и создание по описанию" --notes-file docs/release-5.6.0.md
           echo "published=true" >> "$GITHUB_OUTPUT"
       - name: Verify the public EXE without authentication
         if: steps.publish.outputs.published == 'true'
         run: |
           set -euo pipefail
-          asset=3D-Studio-Setup-5.5.0-Windows-x64.exe
+          asset=3D-Studio-Setup-5.6.0-Windows-x64.exe
           url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/latest/download/$asset"
           mkdir public-download
           curl --fail --location --silent --show-error --retry 4 --retry-all-errors --output "public-download/$asset" "$url"

@@ -102,6 +102,7 @@ export function initWorkshop(api){
    if(hit?.object!==stroke.object)return;
    const point=hit.object.worldToLocal(hit.point.clone());
    brush(hit.object.geometry,point,+stroke.radius.value,stroke.mode.value,stroke.mirror.checked);
+   api.markSceneChanged();
  }
  document.addEventListener('pointerdown',e=>{
    if(panel.hidden||e.target!==canvas||e.button!==0||!armed||stroke)return;
@@ -237,13 +238,23 @@ export function initWorkshop(api){
    if(p.plane==='side'){photoMesh.rotation.y=Math.PI/2;photoMesh.position.set(-.5,h/2,0);}
    photoMesh.material.opacity=p.opacity;
  }
- async function restore(photo){
+ async function restore(photo,edited=false){
    const job=++photoJob;clean(photoMesh);photoMesh=null;state.photo=null;
-   if(!photo||typeof photo.src!=='string'||!/^data:image\/(jpeg|png|webp);base64,/.test(photo.src)||photo.src.length>2500000)return;
+   if(!photo||typeof photo.src!=='string'||!/^data:image\/(jpeg|png|webp);base64,/.test(photo.src)||photo.src.length>2500000){
+     if(edited)api.markProjectChanged();
+     return;
+   }
    state.photo={src:photo.src,width:T.MathUtils.clamp(Number(photo.width)||100,1,10000),
      opacity:T.MathUtils.clamp(Number(photo.opacity)||.4,.05,1),plane:['top','front','side'].includes(photo.plane)?photo.plane:'front'};
+   if(edited)api.markProjectChanged();
    const img=new Image();img.src=photo.src;
-   try{await img.decode();}catch{if(job===photoJob)state.photo=null;return;}
+   try{await img.decode();}catch{
+     if(job===photoJob){
+       state.photo=null;
+       if(edited)api.markProjectChanged();
+     }
+     return;
+   }
    if(job!==photoJob)return;
    const texture=new T.Texture(img);texture.colorSpace=T.SRGBColorSpace;texture.needsUpdate=true;
    photoMesh=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:texture,side:T.DoubleSide,transparent:true,depthWrite:false}));
@@ -254,7 +265,7 @@ export function initWorkshop(api){
    const plane=choice('Вид|Plane|平面','plane',{front:'Спереди|Front|正视',side:'Сбоку|Side|侧视',top:'Сверху|Top|俯视'},state.photo?.plane);
    const width=field('Ширина фотографии, мм|Photo width, mm|照片宽度，毫米','photo-width','input',{type:'number',min:1,max:10000,value:state.photo?.width??100}).input;
    const opacity=range('Прозрачность подложки|Reference transparency|参考图透明度','opacity',0,95,Math.round((1-(state.photo?.opacity??.4))*100),'%',()=>sync());
-   const sync=()=>{if(state.photo){Object.assign(state.photo,{plane:plane.value,width:T.MathUtils.clamp(+width.value||100,1,10000),opacity:1-(+opacity.value)/100});applyPhoto();}};
+   const sync=()=>{if(state.photo){Object.assign(state.photo,{plane:plane.value,width:T.MathUtils.clamp(+width.value||100,1,10000),opacity:1-(+opacity.value)/100});applyPhoto();api.markProjectChanged();}};
    plane.onchange=width.onchange=sync;
    note('Для точного масштаба отметь на фотографии две точки и введи расстояние между ними.|To calibrate the scale, mark two points in the photo and enter their real distance.|在照片上标记两点，输入实际距离以校准比例。');
    const known=field('Расстояние между точками, мм|Distance between points, mm|两点间距离，毫米','known-distance','input',{type:'number',min:.1,value:20}).input;
@@ -283,10 +294,10 @@ export function initWorkshop(api){
    file.onchange=guard(async()=>{
      const id=++request, img=await readPhoto(file.files[0],850);
      if(signal.aborted||id!==request)return;
-     points.length=0;await restore({src:img.toDataURL('image/jpeg',.72),width:+width.value,plane:plane.value,opacity:1-opacity.value/100});
+     points.length=0;await restore({src:img.toDataURL('image/jpeg',.72),width:+width.value,plane:plane.value,opacity:1-opacity.value/100},true);
      if(!signal.aborted)await showImage();
    });
-   button('remove-photo','Убрать фотографию|Remove photo|移除照片',()=>{++request;++seq;points.length=0;restore(null);picture.hidden=true;});
+   button('remove-photo','Убрать фотографию|Remove photo|移除照片',()=>{++request;++seq;points.length=0;restore(null,true);picture.hidden=true;});
    guard(showImage)();
  }
  function motionUI(){
